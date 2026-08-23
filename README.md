@@ -4,9 +4,9 @@ Monitoramento de APIs e Gestão de Incidentes é um projeto de portfólio que si
 monitoramento de integrações REST, a abertura automática de incidentes e o
 acompanhamento de indicadores operacionais.
 
-> Status: Fase 7 concluída — schema PostgreSQL, APIs simuladas, monitoramento,
-> ciclo automático de incidentes e API de consulta documentada. Métricas e
-> dashboard ainda não foram implementados.
+> Status: Fase 8 concluída — schema PostgreSQL, APIs simuladas, monitoramento,
+> ciclo automático de incidentes, API de consulta e métricas operacionais.
+> O dashboard ainda não foi implementado.
 
 ## Objetivo da Fase 1
 
@@ -163,7 +163,15 @@ e `/incidents/{id}`. As coleções possuem paginação e filtros tipados, inclui
 status, severidade, integração e período de verificação.
 
 Contratos, exemplos e respostas de erro estão em [docs/api.md](docs/api.md).
-O endpoint `/metrics` será implementado na Fase 8.
+
+### Métricas operacionais
+
+O endpoint `/metrics` calcula disponibilidade, MTTR, incidentes por status,
+incidentes por integração e latência média, mínima e máxima. As consultas são
+agregadas no PostgreSQL e retornam indicadores gerais e por integração.
+
+Fórmulas, semântica de ausência de dados e estrutura da resposta estão em
+[docs/metrics.md](docs/metrics.md).
 
 ## Configuração
 
@@ -212,7 +220,7 @@ Fase 10.
 5. Motor de regras de incidente — concluída.
 6. Recuperação automática — concluída.
 7. API FastAPI — concluída.
-8. Métricas.
+8. Métricas — concluída.
 9. Painel Streamlit.
 10. Testes.
 11. Docker.

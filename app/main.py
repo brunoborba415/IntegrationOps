@@ -13,7 +13,7 @@ def create_app() -> FastAPI:
     application = FastAPI(
         title=settings.app_name,
         description='Plataforma de monitoramento de APIs e gestão de incidentes.',
-        version='0.2.0',
+        version='0.3.0',
         debug=settings.app_debug,
     )
     application.include_router(api_router)

@@ -26,8 +26,10 @@ Acesse a documentação interativa:
 | GET | `/health-checks` | Listar o histórico de verificações |
 | GET | `/incidents` | Listar incidentes operacionais |
 | GET | `/incidents/{id}` | Consultar incidente e linha do tempo |
+| GET | `/metrics` | Consultar métricas operacionais consolidadas |
 
-`GET /metrics` está reservado intencionalmente para a Fase 8.
+Disponibilidade, MTTR, incidentes e latência estão detalhados em
+[metrics.md](metrics.md).
 
 ## Paginação
 
