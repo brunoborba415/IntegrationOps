@@ -4,8 +4,8 @@ API Monitoring & Incident Management é um projeto de portfólio que simula o
 monitoramento de integrações REST, a abertura automática de incidentes e o
 acompanhamento de indicadores operacionais.
 
-> Status: Fase 5 concluída — schema PostgreSQL, APIs simuladas, monitoramento
-> persistente e abertura automática de incidentes. Recuperação automática e
+> Status: Fase 6 concluída — schema PostgreSQL, APIs simuladas, monitoramento
+> persistente e ciclo automático de abertura e resolução de incidentes. Os
 > endpoints da API principal ainda não foram implementados.
 
 ## Objetivo da Fase 1
@@ -148,6 +148,15 @@ incidente já aberto impede duplicação.
 Regras de severidade, concorrência e roteiro de demonstração estão em
 [docs/incidents.md](docs/incidents.md).
 
+### Recuperação automática
+
+Um incidente aberto é resolvido após duas verificações consecutivas com
+sucesso. A resolução preenche `resolved_at` e registra um evento `RESOLVED` na
+mesma transação. Uma falha interrompe a sequência de recuperação.
+
+Configuração e roteiro de validação estão em
+[docs/recovery.md](docs/recovery.md).
+
 ## Configuração
 
 Copie `.env.example` para `.env` e altere somente os valores locais. O arquivo
@@ -193,7 +202,7 @@ Fase 10.
 3. APIs simuladas — concluída.
 4. Integration Monitor — concluída.
 5. Incident Rule Engine — concluída.
-6. Recuperação automática.
+6. Recuperação automática — concluída.
 7. API FastAPI.
 8. Métricas.
 9. Dashboard Streamlit.

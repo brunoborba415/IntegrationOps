@@ -21,7 +21,9 @@ STRUCTURED_FIELDS = (
     'incident_code',
     'severity',
     'consecutive_failures',
+    'consecutive_successes',
     'failure_threshold',
+    'recovery_threshold',
     'duplicate_prevented',
 )
 

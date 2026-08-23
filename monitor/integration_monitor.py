@@ -234,14 +234,23 @@ class IntegrationMonitor:
                 else None
             ),
             'consecutive_failures': decision.consecutive_failures,
-            'failure_threshold': decision.threshold,
+            'consecutive_successes': decision.consecutive_successes,
+            'failure_threshold': decision.failure_threshold,
+            'recovery_threshold': decision.recovery_threshold,
             'duplicate_prevented': decision.duplicate_prevented,
         }
 
         if decision.opened:
             LOGGER.warning('Incident opened automatically', extra=details)
+        elif decision.resolved:
+            LOGGER.info('Incident resolved automatically', extra=details)
         elif decision.duplicate_prevented:
             LOGGER.info('Open incident already exists', extra=details)
+        elif (
+            decision.incident_code is not None
+            and decision.consecutive_successes
+        ):
+            LOGGER.info('Consecutive successful recovery check', extra=details)
         elif decision.consecutive_failures:
             LOGGER.warning('Consecutive integration failure', extra=details)
 

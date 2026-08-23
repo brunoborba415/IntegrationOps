@@ -1,8 +1,8 @@
 # Incident Rule Engine
 
 Phase 5 automatically opens an incident when an integration reaches the
-configured number of consecutive failed health checks. Automatic resolution is
-not part of this phase.
+configured number of consecutive failed health checks. The recovery lifecycle
+implemented in Phase 6 is documented in [recovery.md](recovery.md).
 
 ## Opening rule
 
@@ -97,4 +97,3 @@ join integrations i on i.id = inc.integration_id
 join incident_events event on event.incident_id = inc.id
 order by inc.opened_at desc;
 ```
-

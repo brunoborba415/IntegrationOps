@@ -1,6 +1,8 @@
-'''Automatic incident opening after consecutive integration failures.'''
+'''Automatic incident opening and recovery from consecutive health checks.'''
 
+from collections.abc import Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
@@ -26,20 +28,24 @@ class IncidentDecision:
 
     integration_id: int
     consecutive_failures: int
-    threshold: int
+    consecutive_successes: int
+    failure_threshold: int
+    recovery_threshold: int
     opened: bool = False
+    resolved: bool = False
     duplicate_prevented: bool = False
     incident_code: str | None = None
     severity: IncidentSeverity | None = None
 
 
 class IncidentRuleEngine:
-    '''Evaluate opening rules inside a caller-managed transaction.'''
+    '''Evaluate incident lifecycle rules inside a caller-managed transaction.'''
 
     def __init__(
         self,
         *,
         failure_threshold: int | None = None,
+        recovery_threshold: int | None = None,
         integration_repository: IntegrationRepository | None = None,
         health_check_repository: HealthCheckRepository | None = None,
         incident_repository: IncidentRepository | None = None,
@@ -48,6 +54,11 @@ class IncidentRuleEngine:
             failure_threshold
             if failure_threshold is not None
             else settings.incident_failure_threshold
+        )
+        self._recovery_threshold = (
+            recovery_threshold
+            if recovery_threshold is not None
+            else settings.incident_recovery_threshold
         )
         self._integration_repository = (
             integration_repository or IntegrationRepository()
@@ -64,7 +75,7 @@ class IncidentRuleEngine:
         session: Session,
         integration_id: int,
     ) -> IncidentDecision:
-        '''Open one incident when the newest checks reach the threshold.'''
+        '''Apply incident opening and automatic recovery rules.'''
         integration = self._integration_repository.get_for_update(
             session,
             integration_id,
@@ -77,30 +88,68 @@ class IncidentRuleEngine:
         latest_checks = self._health_check_repository.get_latest_for_integration(
             session,
             integration_id,
-            limit=self._failure_threshold,
+            limit=max(
+                self._failure_threshold,
+                self._recovery_threshold,
+            ),
         )
         consecutive_failures = self._count_consecutive_failures(latest_checks)
+        consecutive_successes = self._count_consecutive_successes(latest_checks)
         decision = IncidentDecision(
             integration_id=integration_id,
             consecutive_failures=consecutive_failures,
-            threshold=self._failure_threshold,
+            consecutive_successes=consecutive_successes,
+            failure_threshold=self._failure_threshold,
+            recovery_threshold=self._recovery_threshold,
         )
-        if consecutive_failures < self._failure_threshold:
-            return decision
 
         existing_incident = self._incident_repository.get_open_for_integration(
             session,
             integration_id,
         )
         if existing_incident is not None:
+            if consecutive_successes >= self._recovery_threshold:
+                recovery_count = (
+                    'two'
+                    if self._recovery_threshold == 2
+                    else str(self._recovery_threshold)
+                )
+                description = (
+                    'Service recovered after '
+                    f'{recovery_count} consecutive successful health checks.'
+                )
+                self._incident_repository.resolve(
+                    session,
+                    existing_incident,
+                    resolved_at=datetime.now(UTC),
+                    description=description,
+                )
+                return IncidentDecision(
+                    integration_id=integration_id,
+                    consecutive_failures=consecutive_failures,
+                    consecutive_successes=consecutive_successes,
+                    failure_threshold=self._failure_threshold,
+                    recovery_threshold=self._recovery_threshold,
+                    resolved=True,
+                    incident_code=existing_incident.code,
+                    severity=existing_incident.severity,
+                )
+
             return IncidentDecision(
                 integration_id=integration_id,
                 consecutive_failures=consecutive_failures,
-                threshold=self._failure_threshold,
-                duplicate_prevented=True,
+                consecutive_successes=consecutive_successes,
+                failure_threshold=self._failure_threshold,
+                recovery_threshold=self._recovery_threshold,
+                duplicate_prevented=(
+                    consecutive_failures >= self._failure_threshold
+                ),
                 incident_code=existing_incident.code,
                 severity=existing_incident.severity,
             )
+
+        if consecutive_failures < self._failure_threshold:
+            return decision
 
         triggering_checks = latest_checks[:self._failure_threshold]
         severity = highest_severity(triggering_checks)
@@ -133,7 +182,9 @@ class IncidentRuleEngine:
         return IncidentDecision(
             integration_id=integration_id,
             consecutive_failures=consecutive_failures,
-            threshold=self._failure_threshold,
+            consecutive_successes=consecutive_successes,
+            failure_threshold=self._failure_threshold,
+            recovery_threshold=self._recovery_threshold,
             opened=True,
             incident_code=incident.code,
             severity=incident.severity,
@@ -141,11 +192,22 @@ class IncidentRuleEngine:
 
     @staticmethod
     def _count_consecutive_failures(
-        health_checks: list[HealthCheck] | tuple[HealthCheck, ...],
+        health_checks: Sequence[HealthCheck],
     ) -> int:
         count = 0
         for health_check in health_checks:
             if health_check.status is not HealthCheckStatus.FAILED:
+                break
+            count += 1
+        return count
+
+    @staticmethod
+    def _count_consecutive_successes(
+        health_checks: Sequence[HealthCheck],
+    ) -> int:
+        count = 0
+        for health_check in health_checks:
+            if health_check.status is not HealthCheckStatus.SUCCESS:
                 break
             count += 1
         return count
