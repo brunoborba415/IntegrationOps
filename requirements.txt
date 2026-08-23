@@ -13,3 +13,4 @@ httpx>=0.28,<1.0
 
 # Painel
 streamlit>=1.41,<2.0
+pandas>=2.2,<4.0

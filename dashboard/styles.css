@@ -1,0 +1,38 @@
+.block-container {
+    max-width: 1400px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+h1, h2, h3 {
+    color: #243746;
+    letter-spacing: -0.02em;
+}
+
+[data-testid='stMetric'] {
+    background: #FFFFFF;
+    border: 1px solid #DDE3E8;
+    border-left: 4px solid #315B7D;
+    border-radius: 6px;
+    padding: 1rem 1.1rem;
+}
+
+[data-testid='stMetricLabel'] {
+    color: #52616B;
+    font-weight: 600;
+}
+
+[data-testid='stMetricValue'] {
+    color: #1F2933;
+}
+
+[data-testid='stDataFrame'] {
+    border: 1px solid #DDE3E8;
+    border-radius: 6px;
+}
+
+div[data-testid='stVerticalBlockBorderWrapper'] {
+    background: #FFFFFF;
+    border-color: #DDE3E8;
+}
+

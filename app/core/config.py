@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     app_debug: bool = False
     api_host: str = '0.0.0.0'
     api_port: int = 8000
+    dashboard_api_url: str = 'http://127.0.0.1:8000'
 
     database_url: str = (
         'postgresql+psycopg://integrationops:change_me@localhost:5432/integrationops'

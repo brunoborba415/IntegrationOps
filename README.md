@@ -4,9 +4,9 @@ Monitoramento de APIs e Gestão de Incidentes é um projeto de portfólio que si
 monitoramento de integrações REST, a abertura automática de incidentes e o
 acompanhamento de indicadores operacionais.
 
-> Status: Fase 8 concluída — schema PostgreSQL, APIs simuladas, monitoramento,
-> ciclo automático de incidentes, API de consulta e métricas operacionais.
-> O dashboard ainda não foi implementado.
+> Status: Fase 9 concluída — schema PostgreSQL, APIs simuladas, monitoramento,
+> ciclo automático de incidentes, API de consulta, métricas operacionais e
+> dashboard Streamlit.
 
 ## Objetivo da Fase 1
 
@@ -173,6 +173,19 @@ agregadas no PostgreSQL e retornam indicadores gerais e por integração.
 Fórmulas, semântica de ausência de dados e estrutura da resposta estão em
 [docs/metrics.md](docs/metrics.md).
 
+### Dashboard operacional
+
+Com a API principal ativa, execute em outro terminal:
+
+```powershell
+python -m streamlit run dashboard/app.py
+```
+
+O painel apresenta os quatro indicadores principais, status das integrações,
+incidentes ativos, gráficos por integração e histórico recente. Configuração,
+regras de status e tratamento de falhas estão em
+[docs/dashboard.md](docs/dashboard.md).
+
 ## Configuração
 
 Copie `.env.example` para `.env` e altere somente os valores locais. O arquivo
@@ -221,7 +234,7 @@ Fase 10.
 6. Recuperação automática — concluída.
 7. API FastAPI — concluída.
 8. Métricas — concluída.
-9. Painel Streamlit.
+9. Painel Streamlit — concluída.
 10. Testes.
 11. Docker.
 12. Postman Collection.
