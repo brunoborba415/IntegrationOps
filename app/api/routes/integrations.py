@@ -1,4 +1,4 @@
-'''Monitored integration query endpoints.'''
+'''Endpoints de consulta das integrações monitoradas.'''
 
 from typing import Annotated
 
@@ -10,14 +10,14 @@ from app.schemas.common import Page
 from app.schemas.integration import IntegrationResponse
 
 
-router = APIRouter(prefix='/integrations', tags=['Integrations'])
+router = APIRouter(prefix='/integrations', tags=['Integrações'])
 repository = IntegrationRepository()
 
 
 @router.get(
     '',
     response_model=Page[IntegrationResponse],
-    summary='List monitored integrations',
+    summary='Listar integrações monitoradas',
 )
 def list_integrations(
     session: SessionDependency,
@@ -25,7 +25,7 @@ def list_integrations(
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Page[IntegrationResponse]:
-    '''Return integrations with optional active-state filtering.'''
+    '''Retorna integrações com filtro opcional por estado ativo.'''
     integrations, total = repository.list_paginated(
         session,
         active=active,
@@ -41,4 +41,3 @@ def list_integrations(
         limit=limit,
         offset=offset,
     )
-

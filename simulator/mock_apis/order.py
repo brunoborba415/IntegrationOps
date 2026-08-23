@@ -1,4 +1,4 @@
-'''Order API simulator routes.'''
+'''Rotas do simulador da Order API.'''
 
 from typing import Annotated
 
@@ -15,7 +15,7 @@ router = APIRouter(prefix='/orders', tags=['Order API'])
 @router.get(
     '/{order_id}',
     response_model=OrderResponse,
-    summary='Get a fictitious order',
+    summary='Consultar um pedido fictício',
 )
 async def get_order(
     order_id: Annotated[
@@ -23,7 +23,7 @@ async def get_order(
         Path(min_length=1, max_length=50, pattern=r'^[A-Za-z0-9-]+$'),
     ],
 ) -> OrderResponse | Response:
-    '''Return deterministic demonstration data or the configured behavior.'''
+    '''Retorna dados determinísticos ou o comportamento configurado.'''
     simulated_response = await apply_simulated_behavior(IntegrationName.ORDER)
     if simulated_response is not None:
         return simulated_response
@@ -34,4 +34,3 @@ async def get_order(
         customer_reference=f'CUST-DEMO-{order_id[-4:].upper()}',
         item_count=(sum(map(ord, order_id)) % 5) + 1,
     )
-

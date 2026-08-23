@@ -1,4 +1,4 @@
-'''Centralized and replaceable incident severity rules.'''
+'''Regras centralizadas e substituíveis de severidade dos incidentes.'''
 
 from collections.abc import Sequence
 from types import MappingProxyType
@@ -32,7 +32,7 @@ SEVERITY_RANK = {
 
 
 def severity_for_error_type(error_type: str | None) -> IncidentSeverity:
-    '''Map one normalized monitor error to its incident severity.'''
+    '''Mapeia um erro normalizado para sua severidade de incidente.'''
     if error_type is None:
         return IncidentSeverity.MEDIUM
     return SEVERITY_BY_ERROR_TYPE.get(
@@ -44,7 +44,7 @@ def severity_for_error_type(error_type: str | None) -> IncidentSeverity:
 def highest_severity(
     health_checks: Sequence[HealthCheck],
 ) -> IncidentSeverity:
-    '''Use the highest impact found in the triggering failure window.'''
+    '''Usa o maior impacto encontrado na janela de falhas que originou o caso.'''
     severities = (
         severity_for_error_type(health_check.error_type)
         for health_check in health_checks
@@ -54,4 +54,3 @@ def highest_severity(
         key=SEVERITY_RANK.__getitem__,
         default=IncidentSeverity.MEDIUM,
     )
-

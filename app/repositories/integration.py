@@ -1,4 +1,4 @@
-'''Persistence operations for monitored integrations.'''
+'''Operações de persistência das integrações monitoradas.'''
 
 from collections.abc import Sequence
 
@@ -9,10 +9,10 @@ from app.models.integration import Integration
 
 
 class IntegrationRepository:
-    '''Read and synchronize integration configuration.'''
+    '''Consulta e sincroniza a configuração das integrações.'''
 
     def list_active(self, session: Session) -> Sequence[Integration]:
-        '''Return active integrations in stable name order.'''
+        '''Retorna integrações ativas em ordem estável de nome.'''
         statement = (
             select(Integration)
             .where(Integration.active.is_(True))
@@ -28,7 +28,7 @@ class IntegrationRepository:
         limit: int,
         offset: int,
     ) -> tuple[Sequence[Integration], int]:
-        '''Return a filtered page and its total number of integrations.'''
+        '''Retorna uma página filtrada e o total de integrações.'''
         filters = []
         if active is not None:
             filters.append(Integration.active.is_(active))
@@ -52,7 +52,7 @@ class IntegrationRepository:
         session: Session,
         integration_id: int,
     ) -> Integration | None:
-        '''Lock one integration while evaluating incident rules.'''
+        '''Bloqueia uma integração durante a avaliação das regras.'''
         statement = (
             select(Integration)
             .where(Integration.id == integration_id)
@@ -69,7 +69,7 @@ class IntegrationRepository:
         endpoint: str,
         active: bool = True,
     ) -> Integration:
-        '''Create or update one integration by its unique name.'''
+        '''Cria ou atualiza uma integração pelo nome único.'''
         integration = session.scalar(
             select(Integration).where(Integration.name == name),
         )

@@ -1,4 +1,4 @@
-'''SQLAlchemy models exposed for metadata discovery.'''
+'''Models SQLAlchemy expostos para descoberta de metadados.'''
 
 from app.models.enums import (
     HealthCheckStatus,
@@ -21,4 +21,3 @@ __all__ = [
     'IncidentStatus',
     'Integration',
 ]
-

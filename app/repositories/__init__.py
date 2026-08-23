@@ -1,2 +1,1 @@
-'''Persistence repository package.'''
-
+'''Pacote de repositories de persistência.'''

@@ -1,4 +1,4 @@
-'''Shared API response contracts.'''
+'''Contratos de resposta compartilhados pela API.'''
 
 from typing import Generic, TypeVar
 
@@ -9,10 +9,9 @@ ResponseItem = TypeVar('ResponseItem')
 
 
 class Page(BaseModel, Generic[ResponseItem]):
-    '''Offset-based page returned by collection endpoints.'''
+    '''Página baseada em offset retornada pelos endpoints de coleção.'''
 
     items: list[ResponseItem]
     total: int = Field(ge=0)
     limit: int = Field(ge=1)
     offset: int = Field(ge=0)
-

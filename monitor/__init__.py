@@ -1,2 +1,1 @@
-'''Periodic monitoring and incident evaluation package.'''
-
+'''Pacote de monitoramento periódico e avaliação de incidentes.'''

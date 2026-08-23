@@ -1,4 +1,4 @@
-'''Create the initial monitoring and incident schema.
+'''Cria o schema inicial de monitoramento e incidentes.
 
 Revision ID: 20260823_01
 Revises:
@@ -19,7 +19,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    '''Create integrations, health checks, incidents and incident events.'''
+    '''Cria integrações, verificações, incidentes e seus eventos.'''
     op.create_table(
         'integrations',
         sa.Column(
@@ -242,7 +242,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    '''Remove the complete initial schema.'''
+    '''Remove o schema inicial completo.'''
     op.drop_table('incident_events')
     op.drop_table('incidents')
     op.drop_table('health_checks')

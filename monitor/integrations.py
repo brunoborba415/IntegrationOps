@@ -1,4 +1,4 @@
-'''Default monitored integration catalog and response contracts.'''
+'''Catálogo padrão de integrações monitoradas e contratos de resposta.'''
 
 from dataclasses import dataclass
 
@@ -7,7 +7,7 @@ from app.core.config import settings
 
 @dataclass(frozen=True, slots=True)
 class IntegrationSpec:
-    '''Configuration required to register and validate an integration.'''
+    '''Configuração necessária para registrar e validar uma integração.'''
 
     name: str
     base_url: str
@@ -16,7 +16,7 @@ class IntegrationSpec:
 
 
 def get_default_integration_specs() -> tuple[IntegrationSpec, ...]:
-    '''Build default definitions from environment-based configuration.'''
+    '''Monta definições padrão a partir das configurações de ambiente.'''
     base_url = settings.simulator_base_url.rstrip('/')
     return (
         IntegrationSpec(
@@ -52,9 +52,8 @@ def get_default_integration_specs() -> tuple[IntegrationSpec, ...]:
 
 
 def required_fields_by_name() -> dict[str, frozenset[str]]:
-    '''Return expected response fields keyed by persisted integration name.'''
+    '''Retorna campos esperados por nome persistido da integração.'''
     return {
         integration.name: integration.required_fields
         for integration in get_default_integration_specs()
     }
-

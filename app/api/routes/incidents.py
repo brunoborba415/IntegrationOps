@@ -1,4 +1,4 @@
-'''Incident query endpoints.'''
+'''Endpoints de consulta de incidentes.'''
 
 from typing import Annotated
 
@@ -11,14 +11,14 @@ from app.schemas.common import Page
 from app.schemas.incident import IncidentDetailResponse, IncidentResponse
 
 
-router = APIRouter(prefix='/incidents', tags=['Incidents'])
+router = APIRouter(prefix='/incidents', tags=['Incidentes'])
 repository = IncidentRepository()
 
 
 @router.get(
     '',
     response_model=Page[IncidentResponse],
-    summary='List operational incidents',
+    summary='Listar incidentes operacionais',
 )
 def list_incidents(
     session: SessionDependency,
@@ -34,7 +34,7 @@ def list_incidents(
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Page[IncidentResponse]:
-    '''Return incidents filtered by lifecycle, impact or integration.'''
+    '''Retorna incidentes filtrados por ciclo de vida, impacto ou integração.'''
     incidents, total = repository.list_paginated(
         session,
         incident_status=incident_status,
@@ -57,18 +57,18 @@ def list_incidents(
 @router.get(
     '/{incident_id}',
     response_model=IncidentDetailResponse,
-    responses={404: {'description': 'Incident not found'}},
-    summary='Get an incident and its event timeline',
+    responses={404: {'description': 'Incidente não encontrado'}},
+    summary='Consultar incidente e sua linha do tempo',
 )
 def get_incident(
     incident_id: Annotated[int, Path(gt=0)],
     session: SessionDependency,
 ) -> IncidentDetailResponse:
-    '''Return one incident with its integration and audit events.'''
+    '''Retorna um incidente com sua integração e eventos de auditoria.'''
     incident = repository.get_by_id_with_details(session, incident_id)
     if incident is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f'Incident {incident_id} not found.',
+            detail=f'Incidente {incident_id} não encontrado.',
         )
     return IncidentDetailResponse.model_validate(incident)

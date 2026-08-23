@@ -1,4 +1,4 @@
-'''Incident API response contracts.'''
+'''Contratos de resposta dos incidentes.'''
 
 from datetime import datetime
 
@@ -13,7 +13,7 @@ from app.schemas.integration import IntegrationReference
 
 
 class IncidentEventResponse(BaseModel):
-    '''Auditable incident timeline entry.'''
+    '''Registro auditável da linha do tempo do incidente.'''
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -24,7 +24,7 @@ class IncidentEventResponse(BaseModel):
 
 
 class IncidentResponse(BaseModel):
-    '''Incident summary returned by collection endpoints.'''
+    '''Resumo do incidente retornado pelos endpoints de coleção.'''
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -41,8 +41,7 @@ class IncidentResponse(BaseModel):
 
 
 class IncidentDetailResponse(IncidentResponse):
-    '''Incident details including root cause and complete timeline.'''
+    '''Detalhes do incidente com causa raiz e linha do tempo completa.'''
 
     root_cause: str | None
     events: list[IncidentEventResponse]
-

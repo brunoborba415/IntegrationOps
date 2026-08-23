@@ -1,4 +1,4 @@
-'''Health-check execution model.'''
+'''Model de execução da verificação de saúde.'''
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 
 
 class HealthCheck(Base):
-    '''Result and troubleshooting context from one monitor execution.'''
+    '''Resultado e contexto de troubleshooting de uma execução do monitor.'''
 
     __tablename__ = 'health_checks'
     __table_args__ = (
@@ -88,4 +88,3 @@ class HealthCheck(Base):
     integration: Mapped[Integration] = relationship(
         back_populates='health_checks',
     )
-

@@ -1,88 +1,88 @@
-# API Simulator
+# Simulador de APIs
 
-The Phase 3 simulator runs three fictitious integrations in one isolated
-FastAPI process. Its state is intentionally held in memory: restarting the
-process restores every integration to normal behavior.
+O simulador da Fase 3 executa três integrações fictícias em um processo FastAPI
+isolado. Seu estado é mantido intencionalmente em memória: reiniciar o processo
+restaura todas as integrações para o comportamento normal.
 
-## Run
+## Executar
 
-From the project root with the virtual environment active:
+Na raiz do projeto, com o ambiente virtual ativo:
 
 ```powershell
 python -m uvicorn simulator.main:app --reload --port 8001
 ```
 
-Open the simulator Swagger UI at:
+Acesse o Swagger do simulador em:
 
 ```text
 http://127.0.0.1:8001/docs
 ```
 
-## Business endpoints
+## Endpoints de negócio
 
-| Integration | Method | Endpoint |
+| Integração | Método | Endpoint |
 | --- | --- | --- |
 | Order API | GET | `/orders/ORD-1001` |
 | Inventory API | GET | `/inventory/SKU-100234` |
 | Billing API | GET | `/billing/invoices/INV-1001` |
 
-All normal responses use deterministic, fictitious demonstration data.
+Todas as respostas normais utilizam dados fictícios e determinísticos.
 
-## Control endpoints
+## Endpoints de controle
 
-| Method | Endpoint | Purpose |
+| Método | Endpoint | Finalidade |
 | --- | --- | --- |
-| GET | `/simulation/status` | List every active mode |
-| POST | `/simulation/{integration}/mode` | Set any supported mode |
-| POST | `/simulation/{integration}/failure` | Set HTTP 503 |
-| POST | `/simulation/{integration}/recovery` | Restore HTTP 200 |
-| POST | `/simulation/reset` | Restore all integrations |
+| GET | `/simulation/status` | Listar todos os modos ativos |
+| POST | `/simulation/{integration}/mode` | Definir um modo suportado |
+| POST | `/simulation/{integration}/failure` | Ativar HTTP 503 |
+| POST | `/simulation/{integration}/recovery` | Restaurar HTTP 200 |
+| POST | `/simulation/reset` | Restaurar todas as integrações |
 
-Accepted integration identifiers are `order`, `inventory` and `billing`.
+Os identificadores aceitos são `order`, `inventory` e `billing`.
 
-## Supported modes
+## Modos suportados
 
-| Mode | Result |
+| Modo | Resultado |
 | --- | --- |
-| `normal` | HTTP 200 with the expected contract |
+| `normal` | HTTP 200 com o contrato esperado |
 | `auth_error` | HTTP 401 |
 | `invalid_payload` | HTTP 400 |
 | `internal_error` | HTTP 500 |
 | `unavailable` | HTTP 503 |
-| `timeout` | 10-second delay, then HTTP 504 |
-| `high_latency` | 2.5-second delay, then HTTP 200 |
-| `invalid_json` | HTTP 200 with malformed JSON |
-| `unexpected_payload` | HTTP 200 with an unexpected contract |
+| `timeout` | Atraso de 10 segundos e HTTP 504 |
+| `high_latency` | Atraso de 2,5 segundos e HTTP 200 |
+| `invalid_json` | HTTP 200 com JSON malformado |
+| `unexpected_payload` | HTTP 200 com contrato inesperado |
 
-The default delay can be overridden with `delay_ms`, up to 120 seconds.
+O atraso padrão pode ser sobrescrito com `delay_ms`, até 120 segundos.
 
-## Main demonstration flow
+## Fluxo principal de demonstração
 
-Confirm that Inventory API is healthy:
+Confirme que a Inventory API está saudável:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8001/inventory/SKU-100234
 ```
 
-Activate an HTTP 503 failure:
+Ative uma falha HTTP 503:
 
 ```powershell
 Invoke-RestMethod -Method Post http://127.0.0.1:8001/simulation/inventory/failure
 ```
 
-The resource now returns HTTP 503:
+O recurso agora retorna HTTP 503:
 
 ```powershell
 Invoke-WebRequest http://127.0.0.1:8001/inventory/SKU-100234
 ```
 
-Restore the service:
+Restaure o serviço:
 
 ```powershell
 Invoke-RestMethod -Method Post http://127.0.0.1:8001/simulation/inventory/recovery
 ```
 
-Configure a custom high-latency response:
+Configure uma resposta personalizada de alta latência:
 
 ```powershell
 $body = @{
@@ -90,6 +90,8 @@ $body = @{
   delay_ms = 3000
 } | ConvertTo-Json
 
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8001/simulation/inventory/mode -ContentType 'application/json' -Body $body
+Invoke-RestMethod -Method Post `
+  -Uri http://127.0.0.1:8001/simulation/inventory/mode `
+  -ContentType 'application/json' `
+  -Body $body
 ```
-

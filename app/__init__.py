@@ -1,1 +1,1 @@
-'''IntegrationOps application package.'''
+'''Pacote da aplicação IntegrationOps.'''

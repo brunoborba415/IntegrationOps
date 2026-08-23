@@ -1,4 +1,4 @@
-'''Health-check history query endpoints.'''
+'''Endpoints de consulta do histórico de verificações.'''
 
 from datetime import datetime
 from typing import Annotated
@@ -12,14 +12,14 @@ from app.schemas.common import Page
 from app.schemas.health_check import HealthCheckResponse
 
 
-router = APIRouter(prefix='/health-checks', tags=['Health Checks'])
+router = APIRouter(prefix='/health-checks', tags=['Verificações de saúde'])
 repository = HealthCheckRepository()
 
 
 @router.get(
     '',
     response_model=Page[HealthCheckResponse],
-    summary='List integration health-check history',
+    summary='Listar histórico de verificações das integrações',
 )
 def list_health_checks(
     session: SessionDependency,
@@ -36,7 +36,7 @@ def list_health_checks(
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Page[HealthCheckResponse]:
-    '''Return newest checks with integration, status and time filters.'''
+    '''Retorna verificações recentes com filtros de integração, status e data.'''
     if (
         checked_from is not None
         and checked_to is not None
@@ -44,7 +44,9 @@ def list_health_checks(
     ):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail='checked_from must be earlier than or equal to checked_to.',
+            detail=(
+                'checked_from deve ser anterior ou igual a checked_to.'
+            ),
         )
 
     health_checks, total = repository.list_paginated(

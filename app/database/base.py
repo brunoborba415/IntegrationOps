@@ -1,4 +1,4 @@
-'''Declarative base shared by all SQLAlchemy models.'''
+'''Base declarativa compartilhada por todos os models SQLAlchemy.'''
 
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
@@ -14,6 +14,6 @@ NAMING_CONVENTION = {
 
 
 class Base(DeclarativeBase):
-    '''Base class for the IntegrationOps database schema.'''
+    '''Classe base do schema de banco do IntegrationOps.'''
 
     metadata = MetaData(naming_convention=NAMING_CONVENTION)

@@ -1,4 +1,4 @@
-'''Root router for the IntegrationOps HTTP API.'''
+'''Roteador principal da API HTTP do IntegrationOps.'''
 
 from fastapi import APIRouter
 
@@ -10,4 +10,3 @@ api_router.include_router(health.router)
 api_router.include_router(integrations.router)
 api_router.include_router(health_checks.router)
 api_router.include_router(incidents.router)
-

@@ -1,2 +1,1 @@
-'''IntegrationOps automated test suite.'''
-
+'''Suíte de testes automatizados do IntegrationOps.'''

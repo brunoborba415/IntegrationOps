@@ -1,9 +1,10 @@
-# Database Model
+# Modelo de banco de dados
 
-IntegrationOps uses PostgreSQL through SQLAlchemy 2. Schema changes are
-versioned with Alembic; application startup must not create tables implicitly.
+O IntegrationOps utiliza PostgreSQL por meio do SQLAlchemy 2. As alterações do
+schema são versionadas com Alembic; a inicialização da aplicação não cria
+tabelas implicitamente.
 
-## Entity relationship diagram
+## Diagrama de entidades e relacionamentos
 
 ```mermaid
 erDiagram
@@ -54,37 +55,38 @@ erDiagram
     }
 ```
 
-## Design decisions
+## Decisões de projeto
 
-- IDs use PostgreSQL identity columns and timestamps include timezone.
-- Integrations are deactivated through `active`; foreign keys restrict hard
-  deletion so operational history cannot be removed accidentally.
-- Incident events are subordinate audit records and use cascade deletion only
-  if their parent incident is explicitly removed.
-- `payload_summary` uses JSONB and must contain only sanitized troubleshooting
-  context, never credentials or full sensitive payloads.
-- A partial unique index allows only one `OPEN` incident per integration.
-- A PostgreSQL sequence generates concurrency-safe human-readable incident
-  codes.
-- Composite indexes cover the planned filters and chronological queries.
+- Os IDs usam colunas identity do PostgreSQL e os timestamps incluem fuso
+  horário.
+- As integrações são desativadas pelo campo `active`; as chaves estrangeiras
+  restringem a exclusão definitiva para preservar o histórico operacional.
+- Os eventos são registros subordinados de auditoria e usam exclusão em
+  cascata somente quando o incidente pai é removido explicitamente.
+- `payload_summary` utiliza JSONB e contém apenas contexto sanitizado para
+  troubleshooting, nunca credenciais ou payloads sensíveis completos.
+- Um índice único parcial permite somente um incidente `OPEN` por integração.
+- Uma sequence do PostgreSQL gera códigos de incidente legíveis e seguros em
+  cenários concorrentes.
+- Índices compostos atendem aos filtros e consultas cronológicas planejados.
 
-## Applying migrations
+## Aplicar migrations
 
-Configure `DATABASE_URL` in a local `.env`, create the empty PostgreSQL
-database, then run:
+Configure `DATABASE_URL` no `.env` local, crie o banco PostgreSQL vazio e
+execute:
 
 ```powershell
 python -m alembic upgrade head
 python -m alembic current
 ```
 
-Generate the SQL without connecting to PostgreSQL:
+Para gerar o SQL sem conectar ao PostgreSQL:
 
 ```powershell
 python -m alembic upgrade head --sql
 ```
 
-Rollback the initial schema:
+Para reverter o schema inicial:
 
 ```powershell
 python -m alembic downgrade base

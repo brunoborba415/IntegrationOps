@@ -1,4 +1,4 @@
-'''Typed values passed between monitoring and persistence components.'''
+'''Valores tipados compartilhados entre monitoramento e persistência.'''
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -11,7 +11,7 @@ from app.models.integration import Integration
 
 @dataclass(frozen=True, slots=True)
 class MonitoredIntegration:
-    '''Detached integration data required by the HTTP checker.'''
+    '''Dados desacoplados da integração exigidos pelo verificador HTTP.'''
 
     id: int
     name: str
@@ -20,7 +20,7 @@ class MonitoredIntegration:
 
     @classmethod
     def from_model(cls, integration: Integration) -> 'MonitoredIntegration':
-        '''Copy loaded ORM values before the database session closes.'''
+        '''Copia os valores ORM carregados antes do fechamento da sessão.'''
         return cls(
             id=integration.id,
             name=integration.name,
@@ -30,7 +30,7 @@ class MonitoredIntegration:
 
     @property
     def url(self) -> str:
-        '''Build the monitored URL without duplicating path separators.'''
+        '''Monta a URL monitorada sem duplicar separadores de caminho.'''
         base_url = self.base_url.rstrip('/')
         endpoint = self.endpoint.lstrip('/')
         return f'{base_url}/{endpoint}'
@@ -38,7 +38,7 @@ class MonitoredIntegration:
 
 @dataclass(frozen=True, slots=True)
 class HealthCheckResult:
-    '''Complete outcome of one HTTP monitoring execution.'''
+    '''Resultado completo de uma execução do monitoramento HTTP.'''
 
     integration_id: int
     integration_name: str
@@ -52,7 +52,7 @@ class HealthCheckResult:
     payload_summary: dict[str, Any] | None = None
 
     def to_model(self) -> HealthCheck:
-        '''Create the persistence model for this result.'''
+        '''Cria o model de persistência para este resultado.'''
         return HealthCheck(
             integration_id=self.integration_id,
             checked_at=self.checked_at,

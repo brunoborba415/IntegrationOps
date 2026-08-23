@@ -1,4 +1,4 @@
-'''FastAPI application entry point.'''
+'''Ponto de entrada da aplicação FastAPI.'''
 
 from fastapi import FastAPI
 
@@ -8,11 +8,11 @@ from app.core.logging import configure_logging
 
 
 def create_app() -> FastAPI:
-    '''Create the API application without initializing external resources.'''
+    '''Cria a aplicação da API sem inicializar recursos externos.'''
     configure_logging()
     application = FastAPI(
         title=settings.app_name,
-        description='API monitoring and incident management platform.',
+        description='Plataforma de monitoramento de APIs e gestão de incidentes.',
         version='0.2.0',
         debug=settings.app_debug,
     )

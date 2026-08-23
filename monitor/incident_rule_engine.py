@@ -1,4 +1,4 @@
-'''Automatic incident opening and recovery from consecutive health checks.'''
+'''Abertura e recuperação automáticas baseadas em verificações consecutivas.'''
 
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -24,7 +24,7 @@ from monitor.incident_rules import highest_severity
 
 @dataclass(frozen=True, slots=True)
 class IncidentDecision:
-    '''Observable result of one incident-rule evaluation.'''
+    '''Resultado observável de uma avaliação das regras de incidente.'''
 
     integration_id: int
     consecutive_failures: int
@@ -39,7 +39,7 @@ class IncidentDecision:
 
 
 class IncidentRuleEngine:
-    '''Evaluate incident lifecycle rules inside a caller-managed transaction.'''
+    '''Avalia o ciclo do incidente em uma transação gerenciada pelo chamador.'''
 
     def __init__(
         self,
@@ -75,14 +75,14 @@ class IncidentRuleEngine:
         session: Session,
         integration_id: int,
     ) -> IncidentDecision:
-        '''Apply incident opening and automatic recovery rules.'''
+        '''Aplica as regras de abertura e recuperação automática.'''
         integration = self._integration_repository.get_for_update(
             session,
             integration_id,
         )
         if integration is None:
             raise LookupError(
-                f'Integration {integration_id} does not exist.',
+                f'A integração {integration_id} não existe.',
             )
 
         latest_checks = self._health_check_repository.get_latest_for_integration(
@@ -110,13 +110,14 @@ class IncidentRuleEngine:
         if existing_incident is not None:
             if consecutive_successes >= self._recovery_threshold:
                 recovery_count = (
-                    'two'
+                    'duas'
                     if self._recovery_threshold == 2
                     else str(self._recovery_threshold)
                 )
                 description = (
-                    'Service recovered after '
-                    f'{recovery_count} consecutive successful health checks.'
+                    'Serviço recuperado após '
+                    f'{recovery_count} verificações de saúde consecutivas '
+                    'com sucesso.'
                 )
                 self._incident_repository.resolve(
                     session,
@@ -160,10 +161,10 @@ class IncidentRuleEngine:
         incident = Incident(
             code=incident_code,
             integration_id=integration_id,
-            title=f'{integration.name} integration failure',
+            title=f'Falha na integração {integration.name}',
             description=(
-                f'{self._failure_threshold} consecutive failures. '
-                f'Last error: {last_error_description}'
+                f'{self._failure_threshold} falhas consecutivas. '
+                f'Último erro: {last_error_description}'
             ),
             severity=severity,
             status=IncidentStatus.OPEN,
@@ -171,9 +172,9 @@ class IncidentRuleEngine:
                 IncidentEvent(
                     event_type=IncidentEventType.OPENED,
                     description=(
-                        'Incident opened automatically after '
-                        f'{self._failure_threshold} consecutive failures. '
-                        f'Last error: {last_error_description}'
+                        'Incidente aberto automaticamente após '
+                        f'{self._failure_threshold} falhas consecutivas. '
+                        f'Último erro: {last_error_description}'
                     ),
                 ),
             ],
@@ -214,11 +215,11 @@ class IncidentRuleEngine:
 
     @staticmethod
     def _describe_last_error(health_check: HealthCheck) -> str:
-        message = health_check.error_message or 'No error message provided.'
+        message = health_check.error_message or 'Mensagem de erro não informada.'
         if health_check.http_status is not None:
             http_prefix = f'HTTP {health_check.http_status}'
             if message.startswith(http_prefix):
                 return message
             return f'{http_prefix} - {message}'
-        error_type = health_check.error_type or 'UNKNOWN_ERROR'
+        error_type = health_check.error_type or 'ERRO_DESCONHECIDO'
         return f'{error_type} - {message}'

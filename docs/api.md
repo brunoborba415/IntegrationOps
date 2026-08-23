@@ -1,17 +1,17 @@
-# Query API
+# API de consulta
 
-Phase 7 exposes IntegrationOps operational data through a read-only FastAPI
-application backed by PostgreSQL.
+A Fase 7 expõe os dados operacionais do IntegrationOps por uma aplicação
+FastAPI somente leitura, apoiada pelo PostgreSQL.
 
-## Run
+## Executar
 
-With `DATABASE_URL` configured in `.env`:
+Com `DATABASE_URL` configurada no `.env`:
 
 ```powershell
 python -m uvicorn app.main:app --reload
 ```
 
-Open the interactive documentation:
+Acesse a documentação interativa:
 
 - Swagger UI: `http://127.0.0.1:8000/docs`
 - ReDoc: `http://127.0.0.1:8000/redoc`
@@ -19,42 +19,40 @@ Open the interactive documentation:
 
 ## Endpoints
 
-| Method | Path | Description |
+| Método | Caminho | Descrição |
 | --- | --- | --- |
-| GET | `/health` | Check API and PostgreSQL readiness |
-| GET | `/integrations` | List monitored integrations |
-| GET | `/health-checks` | List monitoring history |
-| GET | `/incidents` | List operational incidents |
-| GET | `/incidents/{id}` | Get one incident and its timeline |
+| GET | `/health` | Verificar a disponibilidade da API e do PostgreSQL |
+| GET | `/integrations` | Listar integrações monitoradas |
+| GET | `/health-checks` | Listar o histórico de verificações |
+| GET | `/incidents` | Listar incidentes operacionais |
+| GET | `/incidents/{id}` | Consultar incidente e linha do tempo |
 
-`GET /metrics` is intentionally reserved for Phase 8.
+`GET /metrics` está reservado intencionalmente para a Fase 8.
 
-## Pagination
+## Paginação
 
-Collection endpoints accept `limit` from 1 to 100 and a zero-based `offset`.
-They return:
+Os endpoints de coleção aceitam `limit` de 1 a 100 e `offset` iniciado em zero.
+A resposta contém a seguinte estrutura:
 
-```json
-{
-  items: [],
-  total: 0,
-  limit: 50,
-  offset: 0
-}
+```text
+items: lista de registros da página
+total: quantidade total correspondente aos filtros
+limit: tamanho máximo da página
+offset: quantidade de registros ignorados
 ```
 
-`total` represents all records matching the filters, not only the current
-page.
+`total` representa todos os registros correspondentes aos filtros, não apenas
+a página atual.
 
-## Filters
+## Filtros
 
-### Integrations
+### Integrações
 
 ```text
 /integrations?active=true
 ```
 
-### Health checks
+### Verificações de saúde
 
 ```text
 /health-checks?integration=Inventory
@@ -63,10 +61,11 @@ page.
 /health-checks?checked_to=2026-08-23T23:59:59Z
 ```
 
-The integration filter is case-insensitive and supports partial names. Time
-filters use ISO 8601. `checked_from` cannot be later than `checked_to`.
+O filtro de integração ignora diferenças entre maiúsculas e minúsculas e aceita
+nomes parciais. Os filtros de data usam ISO 8601. `checked_from` não pode ser
+posterior a `checked_to`.
 
-### Incidents
+### Incidentes
 
 ```text
 /incidents?status=OPEN
@@ -75,16 +74,15 @@ filters use ISO 8601. `checked_from` cannot be later than `checked_to`.
 /incidents?status=RESOLVED&severity=HIGH
 ```
 
-Supported enum values are published by Swagger.
+Os valores de enum suportados são publicados pelo Swagger.
 
-## Error responses
+## Respostas de erro
 
-| HTTP | Meaning |
+| HTTP | Significado |
 | --- | --- |
-| 404 | Incident or endpoint does not exist |
-| 422 | Query parameter failed validation |
-| 503 | PostgreSQL is temporarily unavailable |
+| 404 | Incidente ou endpoint inexistente |
+| 422 | Parâmetro de consulta inválido |
+| 503 | PostgreSQL temporariamente indisponível |
 
-Database failures are logged with their exception context, while the HTTP
-response avoids exposing credentials or internal connection details.
-
+Falhas do banco são registradas com o contexto da exceção, enquanto a resposta
+HTTP evita expor credenciais ou detalhes internos da conexão.

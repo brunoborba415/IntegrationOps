@@ -1,6 +1,6 @@
 # IntegrationOps
 
-API Monitoring & Incident Management é um projeto de portfólio que simula o
+Monitoramento de APIs e Gestão de Incidentes é um projeto de portfólio que simula o
 monitoramento de integrações REST, a abertura automática de incidentes e o
 acompanhamento de indicadores operacionais.
 
@@ -121,7 +121,7 @@ A documentação dos simuladores estará em
 `http://127.0.0.1:8001/docs`. Consulte os modos de falha e o roteiro completo
 em [docs/simulator.md](docs/simulator.md).
 
-### Integration Monitor
+### Monitor de integrações
 
 Com o simulador ativo, execute um ciclo:
 
@@ -138,7 +138,7 @@ python -m monitor.integration_monitor
 Configuração, classificação de falhas, logs e consultas de troubleshooting
 estão em [docs/monitor.md](docs/monitor.md).
 
-### Incident Rule Engine
+### Motor de regras de incidente
 
 Após cada health check persistido, o motor avalia a sequência mais recente. Três
 falhas consecutivas abrem um incidente e registram o evento `OPENED`; um
@@ -208,12 +208,12 @@ Fase 10.
 1. Arquitetura e estrutura inicial — concluída.
 2. PostgreSQL e modelos — concluída.
 3. APIs simuladas — concluída.
-4. Integration Monitor — concluída.
-5. Incident Rule Engine — concluída.
+4. Monitor de integrações — concluída.
+5. Motor de regras de incidente — concluída.
 6. Recuperação automática — concluída.
 7. API FastAPI — concluída.
 8. Métricas.
-9. Dashboard Streamlit.
+9. Painel Streamlit.
 10. Testes.
 11. Docker.
 12. Postman Collection.

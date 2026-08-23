@@ -1,4 +1,4 @@
-'''Integration configuration model.'''
+'''Model de configuração da integração.'''
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 
 class Integration(Base):
-    '''External API endpoint monitored by IntegrationOps.'''
+    '''Endpoint de API externa monitorado pelo IntegrationOps.'''
 
     __tablename__ = 'integrations'
 
@@ -49,4 +49,3 @@ class Integration(Base):
         back_populates='integration',
         passive_deletes=True,
     )
-

@@ -1,17 +1,17 @@
-'''Stable values persisted by the incident management domain.'''
+'''Valores estáveis persistidos pelo domínio de gestão de incidentes.'''
 
 from enum import StrEnum
 
 
 class HealthCheckStatus(StrEnum):
-    '''Outcome of an integration health check.'''
+    '''Resultado de uma verificação de saúde da integração.'''
 
     SUCCESS = 'SUCCESS'
     FAILED = 'FAILED'
 
 
 class IncidentSeverity(StrEnum):
-    '''Operational impact assigned to an incident.'''
+    '''Impacto operacional atribuído a um incidente.'''
 
     LOW = 'LOW'
     MEDIUM = 'MEDIUM'
@@ -19,17 +19,16 @@ class IncidentSeverity(StrEnum):
 
 
 class IncidentStatus(StrEnum):
-    '''Lifecycle state of an incident.'''
+    '''Estado do ciclo de vida de um incidente.'''
 
     OPEN = 'OPEN'
     RESOLVED = 'RESOLVED'
 
 
 class IncidentEventType(StrEnum):
-    '''Auditable event types in the incident timeline.'''
+    '''Tipos auditáveis de evento na linha do tempo do incidente.'''
 
     OPENED = 'OPENED'
     RECOVERY_DETECTED = 'RECOVERY_DETECTED'
     RESOLVED = 'RESOLVED'
     ROOT_CAUSE_UPDATED = 'ROOT_CAUSE_UPDATED'
-

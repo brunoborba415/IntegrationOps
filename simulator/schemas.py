@@ -1,4 +1,4 @@
-'''Pydantic contracts for simulator resources and controls.'''
+'''Contratos Pydantic dos recursos e controles do simulador.'''
 
 from datetime import datetime
 from decimal import Decimal
@@ -9,7 +9,7 @@ from simulator.state import IntegrationName, SimulationMode
 
 
 class OrderResponse(BaseModel):
-    '''Fictitious order returned by Order API.'''
+    '''Pedido fictício retornado pela Order API.'''
 
     order_id: str
     status: str
@@ -18,7 +18,7 @@ class OrderResponse(BaseModel):
 
 
 class InventoryResponse(BaseModel):
-    '''Fictitious stock position returned by Inventory API.'''
+    '''Posição fictícia de estoque retornada pela Inventory API.'''
 
     sku: str
     available_quantity: int
@@ -27,7 +27,7 @@ class InventoryResponse(BaseModel):
 
 
 class BillingResponse(BaseModel):
-    '''Fictitious invoice returned by Billing API.'''
+    '''Fatura fictícia retornada pela Billing API.'''
 
     invoice_id: str
     status: str
@@ -36,17 +36,16 @@ class BillingResponse(BaseModel):
 
 
 class SimulationUpdate(BaseModel):
-    '''Requested behavior and optional artificial response delay.'''
+    '''Comportamento solicitado e atraso artificial opcional.'''
 
     mode: SimulationMode
     delay_ms: int | None = Field(default=None, ge=0, le=120_000)
 
 
 class SimulationStateResponse(BaseModel):
-    '''Public representation of the active simulation state.'''
+    '''Representação pública do estado ativo da simulação.'''
 
     integration: IntegrationName
     mode: SimulationMode
     delay_ms: int
     updated_at: datetime
-

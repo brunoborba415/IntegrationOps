@@ -1,76 +1,76 @@
-# Incident Rule Engine
+# Motor de regras de incidente
 
-Phase 5 automatically opens an incident when an integration reaches the
-configured number of consecutive failed health checks. The recovery lifecycle
-implemented in Phase 6 is documented in [recovery.md](recovery.md).
+A Fase 5 abre automaticamente um incidente quando uma integração atinge o
+número configurado de verificações consecutivas com falha. O ciclo de
+recuperação da Fase 6 está documentado em [recovery.md](recovery.md).
 
-## Opening rule
+## Regra de abertura
 
 ```text
-Newest check is FAILED
+Verificação mais recente é FAILED
         |
         v
-Count consecutive FAILED checks
+Contar verificações FAILED consecutivas
         |
         v
-Count reaches 3?
+Contagem atingiu 3?
    |           |
-   no          yes
+   não         sim
    |           |
-   stop        v
-          Open incident exists?
+ encerrar      v
+          Existe incidente OPEN?
              |          |
-             yes        no
+             sim        não
              |          |
-          reuse it      create incident + OPENED event
+          reutilizar    criar incidente + evento OPENED
 ```
 
-The default threshold is configured through:
+O limite padrão é configurado por:
 
 ```env
 INCIDENT_FAILURE_THRESHOLD=3
 ```
 
-A successful check breaks the consecutive-failure sequence.
+Uma verificação bem-sucedida interrompe a sequência de falhas.
 
-## Severity rules
+## Regras de severidade
 
-Severity is centralized in `monitor/incident_rules.py`. The engine chooses the
-highest impact present in the checks that triggered the incident.
+A severidade é centralizada em `monitor/incident_rules.py`. O motor escolhe o
+maior impacto entre as verificações que originaram o incidente.
 
-| Severity | Conditions |
+| Severidade | Condições |
 | --- | --- |
-| LOW | High latency |
-| MEDIUM | HTTP 400, HTTP 404, invalid JSON or unexpected payload |
-| HIGH | HTTP 401, HTTP 500, HTTP 503, timeout or connection failure |
+| LOW | Alta latência |
+| MEDIUM | HTTP 400, HTTP 404, JSON inválido ou payload inesperado |
+| HIGH | HTTP 401, HTTP 500, HTTP 503, timeout ou falha de conexão |
 
-Unknown normalized errors default to MEDIUM.
+Erros normalizados desconhecidos recebem `MEDIUM` por padrão.
 
-## Incident contents
+## Conteúdo do incidente
 
-An automatically opened incident contains:
+Um incidente aberto automaticamente contém:
 
-- a sequence-generated code such as `INC-0001`;
-- integration reference;
-- title and troubleshooting description;
-- calculated severity;
-- `OPEN` status;
-- UTC opening timestamp;
-- one `OPENED` timeline event.
+- código gerado por sequence, como `INC-0001`;
+- referência da integração;
+- título e descrição para troubleshooting;
+- severidade calculada;
+- status `OPEN`;
+- timestamp UTC de abertura;
+- um evento `OPENED` na linha do tempo.
 
-The PostgreSQL sequence `incident_code_seq` generates codes safely under
-concurrent monitor processes. A partial unique index also prevents more than
-one `OPEN` incident for the same integration.
+A sequence `incident_code_seq` do PostgreSQL gera códigos com segurança entre
+processos concorrentes. Um índice único parcial também impede mais de um
+incidente `OPEN` para a mesma integração.
 
-## Demonstration
+## Demonstração
 
-Run the simulator and monitor in separate terminals. Activate Inventory failure:
+Execute simulador e monitor em terminais separados. Ative a falha de Inventory:
 
 ```powershell
 Invoke-RestMethod -Method Post http://127.0.0.1:8001/simulation/inventory/failure
 ```
 
-Execute three monitor cycles:
+Execute três ciclos do monitor:
 
 ```powershell
 python -m monitor.integration_monitor --once
@@ -78,10 +78,10 @@ python -m monitor.integration_monitor --once
 python -m monitor.integration_monitor --once
 ```
 
-The third failure opens the incident. Additional failed cycles reuse the open
-incident and do not create duplicate events.
+A terceira falha abre o incidente. Ciclos adicionais com falha reutilizam o
+incidente aberto e não criam eventos duplicados.
 
-## Validate in PostgreSQL
+## Validar no PostgreSQL
 
 ```sql
 select

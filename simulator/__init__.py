@@ -1,1 +1,1 @@
-'''Simulated integration APIs package.'''
+'''Pacote de APIs de integração simuladas.'''

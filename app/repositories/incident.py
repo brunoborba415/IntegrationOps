@@ -1,4 +1,4 @@
-'''Persistence operations for incidents and their lifecycle.'''
+'''Operações de persistência dos incidentes e seu ciclo de vida.'''
 
 from collections.abc import Sequence
 from datetime import datetime
@@ -21,14 +21,14 @@ INCIDENT_CODE_SEQUENCE = SQLSequence('incident_code_seq')
 
 
 class IncidentRepository:
-    '''Find and create operational incidents.'''
+    '''Localiza e cria incidentes operacionais.'''
 
     def get_open_for_integration(
         self,
         session: Session,
         integration_id: int,
     ) -> Incident | None:
-        '''Return the open incident for an integration, when present.'''
+        '''Retorna o incidente aberto de uma integração, quando existente.'''
         statement = select(Incident).where(
             Incident.integration_id == integration_id,
             Incident.status == IncidentStatus.OPEN,
@@ -45,7 +45,7 @@ class IncidentRepository:
         limit: int,
         offset: int,
     ) -> tuple[Sequence[Incident], int]:
-        '''Return filtered incidents in reverse opening order.'''
+        '''Retorna incidentes filtrados em ordem inversa de abertura.'''
         filters = []
         if incident_status is not None:
             filters.append(Incident.status == incident_status)
@@ -81,7 +81,7 @@ class IncidentRepository:
         session: Session,
         incident_id: int,
     ) -> Incident | None:
-        '''Return one incident with integration and timeline eagerly loaded.'''
+        '''Retorna um incidente com integração e linha do tempo carregadas.'''
         statement = (
             select(Incident)
             .where(Incident.id == incident_id)
@@ -93,16 +93,16 @@ class IncidentRepository:
         return session.scalar(statement)
 
     def next_code(self, session: Session) -> str:
-        '''Generate a concurrency-safe human-readable incident code.'''
+        '''Gera um código legível e seguro em cenários concorrentes.'''
         sequence_value = session.scalar(
             select(INCIDENT_CODE_SEQUENCE.next_value()),
         )
         if sequence_value is None:
-            raise RuntimeError('Could not generate an incident code.')
+            raise RuntimeError('Não foi possível gerar o código do incidente.')
         return f'INC-{sequence_value:04d}'
 
     def add(self, session: Session, incident: Incident) -> Incident:
-        '''Add an incident and its related events to the transaction.'''
+        '''Adiciona um incidente e seus eventos à transação.'''
         session.add(incident)
         session.flush()
         return incident
@@ -115,9 +115,9 @@ class IncidentRepository:
         resolved_at: datetime,
         description: str,
     ) -> Incident:
-        '''Resolve an open incident and append its audit event atomically.'''
+        '''Resolve um incidente e adiciona seu evento de forma atômica.'''
         if incident.status is not IncidentStatus.OPEN:
-            raise ValueError('Only an open incident can be resolved.')
+            raise ValueError('Somente um incidente aberto pode ser resolvido.')
 
         incident.status = IncidentStatus.RESOLVED
         incident.resolved_at = resolved_at

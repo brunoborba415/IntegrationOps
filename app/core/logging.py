@@ -1,4 +1,4 @@
-'''Structured JSON logging configuration for operational processes.'''
+'''Configuração de logs JSON estruturados para processos operacionais.'''
 
 import json
 import logging
@@ -29,7 +29,7 @@ STRUCTURED_FIELDS = (
 
 
 class JsonFormatter(logging.Formatter):
-    '''Serialize log records into one JSON object per line.'''
+    '''Serializa cada registro de log em um objeto JSON por linha.'''
 
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, Any] = {
@@ -57,7 +57,7 @@ class JsonFormatter(logging.Formatter):
 
 
 def configure_logging() -> None:
-    '''Configure application logs once at process startup.'''
+    '''Configura os logs uma vez na inicialização do processo.'''
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter())
 

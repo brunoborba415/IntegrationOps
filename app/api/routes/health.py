@@ -1,4 +1,4 @@
-'''Application readiness endpoint.'''
+'''Endpoint de disponibilidade da aplicação.'''
 
 from datetime import UTC, datetime
 
@@ -10,16 +10,16 @@ from app.core.config import settings
 from app.schemas.health import HealthResponse
 
 
-router = APIRouter(tags=['Health'])
+router = APIRouter(tags=['Saúde'])
 
 
 @router.get(
     '/health',
     response_model=HealthResponse,
-    summary='Check API and database readiness',
+    summary='Verificar disponibilidade da API e do banco de dados',
 )
 def get_health(session: SessionDependency) -> HealthResponse:
-    '''Return healthy only after PostgreSQL responds to a probe.'''
+    '''Retorna saudável somente após o PostgreSQL responder à verificação.'''
     session.execute(text('SELECT 1'))
     return HealthResponse(
         status='healthy',
@@ -28,4 +28,3 @@ def get_health(session: SessionDependency) -> HealthResponse:
         database='connected',
         timestamp=datetime.now(UTC),
     )
-

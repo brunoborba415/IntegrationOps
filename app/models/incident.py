@@ -1,4 +1,4 @@
-'''Incident lifecycle model.'''
+'''Model do ciclo de vida do incidente.'''
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 
 
 class Incident(Base):
-    '''Operational incident opened for one monitored integration.'''
+    '''Incidente operacional aberto para uma integração monitorada.'''
 
     __tablename__ = 'incidents'
     __table_args__ = (

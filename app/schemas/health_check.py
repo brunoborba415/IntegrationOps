@@ -1,4 +1,4 @@
-'''Health-check API response contracts.'''
+'''Contratos de resposta das verificações de saúde.'''
 
 from datetime import datetime
 from typing import Any
@@ -10,7 +10,7 @@ from app.schemas.integration import IntegrationReference
 
 
 class HealthCheckResponse(BaseModel):
-    '''Persisted integration-check result with troubleshooting context.'''
+    '''Resultado persistido com contexto para troubleshooting.'''
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -24,4 +24,3 @@ class HealthCheckResponse(BaseModel):
     error_type: str | None
     error_message: str | None
     payload_summary: dict[str, Any] | None
-

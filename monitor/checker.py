@@ -1,4 +1,4 @@
-'''HTTP health checker and troubleshooting-oriented failure classification.'''
+'''Verificador HTTP e classificação de falhas orientada a troubleshooting.'''
 
 from datetime import UTC, datetime
 from time import perf_counter_ns
@@ -18,9 +18,17 @@ HTTP_ERROR_TYPES = {
     503: 'SERVICE_UNAVAILABLE',
 }
 
+HTTP_ERROR_MESSAGES = {
+    400: 'Payload inválido.',
+    401: 'Falha de autenticação.',
+    404: 'Endpoint não encontrado.',
+    500: 'Erro interno da integração.',
+    503: 'Serviço indisponível.',
+}
+
 
 class IntegrationChecker:
-    '''Execute and classify one integration request at a time.'''
+    '''Executa e classifica uma requisição de integração por vez.'''
 
     def __init__(
         self,
@@ -39,7 +47,7 @@ class IntegrationChecker:
         self,
         integration: MonitoredIntegration,
     ) -> HealthCheckResult:
-        '''Call an integration and return a result for every possible outcome.'''
+        '''Consulta uma integração e retorna o resultado obtido.'''
         checked_at = datetime.now(UTC)
         started_at = perf_counter_ns()
 
@@ -62,7 +70,8 @@ class IntegrationChecker:
                 started_at,
                 error_type='TIMEOUT',
                 error_message=(
-                    f'Request exceeded {self._timeout_seconds:g}s timeout '
+                    f'A requisição excedeu o timeout de '
+                    f'{self._timeout_seconds:g}s '
                     f'({type(exc).__name__}).'
                 ),
             )
@@ -73,7 +82,7 @@ class IntegrationChecker:
                 started_at,
                 error_type='CONNECTION_ERROR',
                 error_message=(
-                    f'Could not connect to integration '
+                    f'Não foi possível conectar à integração '
                     f'({type(exc).__name__}).'
                 ),
             )
@@ -84,7 +93,7 @@ class IntegrationChecker:
                 started_at,
                 error_type='REQUEST_ERROR',
                 error_message=(
-                    f'HTTP request failed before a response was received '
+                    f'A requisição HTTP falhou antes de receber uma resposta '
                     f'({type(exc).__name__}).'
                 ),
             )
@@ -101,6 +110,10 @@ class IntegrationChecker:
                 response.status_code,
                 'HTTP_ERROR',
             )
+            http_message = HTTP_ERROR_MESSAGES.get(
+                response.status_code,
+                'Erro retornado pela integração.',
+            )
             return HealthCheckResult(
                 integration_id=integration.id,
                 integration_name=integration.name,
@@ -110,9 +123,7 @@ class IntegrationChecker:
                 response_time_ms=response_time_ms,
                 status=HealthCheckStatus.FAILED,
                 error_type=error_type,
-                error_message=(
-                    f'HTTP {response.status_code} {response.reason_phrase}'
-                ),
+                error_message=f'HTTP {response.status_code} - {http_message}',
                 payload_summary=self._summarize_response(response),
             )
 
@@ -128,7 +139,7 @@ class IntegrationChecker:
                 response_time_ms=response_time_ms,
                 status=HealthCheckStatus.FAILED,
                 error_type='INVALID_JSON',
-                error_message='Response body is not valid JSON.',
+                error_message='O corpo da resposta não contém um JSON válido.',
                 payload_summary={
                     'content_type': response.headers.get('content-type'),
                     'body_size_bytes': len(response.content),
@@ -161,8 +172,8 @@ class IntegrationChecker:
                 status=HealthCheckStatus.FAILED,
                 error_type='HIGH_LATENCY',
                 error_message=(
-                    f'Response time {response_time_ms}ms exceeded '
-                    f'{self._latency_threshold_ms}ms threshold.'
+                    f'O tempo de resposta de {response_time_ms}ms excedeu '
+                    f'o limite de {self._latency_threshold_ms}ms.'
                 ),
             )
 
@@ -183,8 +194,8 @@ class IntegrationChecker:
     ) -> str | None:
         if not isinstance(payload, dict):
             return (
-                f'Expected a JSON object, received '
-                f'{type(payload).__name__}.'
+                f'Era esperado um objeto JSON, mas foi recebido '
+                f'o tipo {type(payload).__name__}.'
             )
 
         required_fields = self._expected_fields.get(
@@ -195,7 +206,7 @@ class IntegrationChecker:
         if missing_fields:
             missing_field_names = ', '.join(missing_fields)
             return (
-                'Response is missing required fields: '
+                'A resposta não contém os campos obrigatórios: '
                 f'{missing_field_names}.'
             )
         return None

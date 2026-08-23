@@ -1,4 +1,4 @@
-'''Reusable behavior dispatcher for all simulated integrations.'''
+'''Dispatcher de comportamento reutilizável pelas integrações simuladas.'''
 
 import asyncio
 from http import HTTPStatus
@@ -17,27 +17,27 @@ ERROR_RESPONSES = {
     SimulationMode.AUTH_ERROR: (
         HTTPStatus.UNAUTHORIZED,
         'AUTHENTICATION_ERROR',
-        'The supplied API credentials are invalid or expired.',
+        'As credenciais informadas são inválidas ou expiraram.',
     ),
     SimulationMode.INVALID_PAYLOAD: (
         HTTPStatus.BAD_REQUEST,
         'INVALID_PAYLOAD',
-        'The request payload does not match the expected contract.',
+        'O payload da requisição não corresponde ao contrato esperado.',
     ),
     SimulationMode.INTERNAL_ERROR: (
         HTTPStatus.INTERNAL_SERVER_ERROR,
         'INTERNAL_ERROR',
-        'The integration failed while processing the request.',
+        'A integração falhou durante o processamento da requisição.',
     ),
     SimulationMode.UNAVAILABLE: (
         HTTPStatus.SERVICE_UNAVAILABLE,
         'SERVICE_UNAVAILABLE',
-        'The integration is temporarily unavailable.',
+        'A integração está temporariamente indisponível.',
     ),
     SimulationMode.TIMEOUT: (
         HTTPStatus.GATEWAY_TIMEOUT,
         'UPSTREAM_TIMEOUT',
-        'The simulated operation exceeded its processing deadline.',
+        'A operação simulada excedeu o tempo limite de processamento.',
     ),
 }
 
@@ -45,7 +45,7 @@ ERROR_RESPONSES = {
 async def apply_simulated_behavior(
     integration: IntegrationName,
 ) -> Response | None:
-    '''Apply delay, malformed content or an HTTP failure for an integration.'''
+    '''Aplica atraso, conteúdo malformado ou falha HTTP à integração.'''
     state = simulation_registry.get(integration)
 
     if state.delay_ms:
@@ -88,4 +88,3 @@ async def apply_simulated_behavior(
         },
         headers=headers,
     )
-

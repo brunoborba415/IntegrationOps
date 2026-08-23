@@ -1,4 +1,4 @@
-'''Add the incident code sequence.
+'''Adiciona a sequence de códigos de incidente.
 
 Revision ID: 20260823_02
 Revises: 20260823_01
@@ -17,11 +17,10 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    '''Create a concurrency-safe source for INC codes.'''
+    '''Cria uma fonte segura para códigos INC em cenários concorrentes.'''
     op.execute('CREATE SEQUENCE incident_code_seq START WITH 1 INCREMENT BY 1')
 
 
 def downgrade() -> None:
-    '''Remove the incident code sequence.'''
+    '''Remove a sequence de códigos de incidente.'''
     op.execute('DROP SEQUENCE incident_code_seq')
-

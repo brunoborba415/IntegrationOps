@@ -1,2 +1,1 @@
-'''Shared application configuration and infrastructure utilities.'''
-
+'''Configurações e utilitários de infraestrutura compartilhados.'''

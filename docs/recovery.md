@@ -1,71 +1,71 @@
-# Automatic Incident Recovery
+# Recuperação automática de incidentes
 
-Phase 6 resolves an open incident after the affected integration produces two
-consecutive successful health checks.
+A Fase 6 resolve um incidente aberto depois que a integração afetada produz
+duas verificações consecutivas com sucesso.
 
-## Recovery rule
+## Regra de recuperação
 
 ```text
-Open incident exists
+Existe incidente OPEN
         |
         v
-Newest check is SUCCESS
+Verificação mais recente é SUCCESS
         |
         v
-Count consecutive SUCCESS checks
+Contar verificações SUCCESS consecutivas
         |
         v
-Count reaches 2?
+Contagem atingiu 2?
    |           |
-   no          yes
+   não         sim
    |           |
-keep OPEN      v
-          set RESOLVED
-          set resolved_at
-          append RESOLVED event
+manter OPEN    v
+          definir RESOLVED
+          preencher resolved_at
+          adicionar evento RESOLVED
 ```
 
-The default is configurable:
+O limite padrão é configurável:
 
 ```env
 INCIDENT_RECOVERY_THRESHOLD=2
 ```
 
-A failed check breaks the recovery sequence. The integration row is locked
-during rule evaluation, so concurrent monitor processes cannot resolve or open
-incidents for the same integration at the same time. The incident update and
-its timeline event are committed in one database transaction.
+Uma verificação com falha interrompe a sequência de recuperação. A linha da
+integração é bloqueada durante a avaliação, impedindo que monitores concorrentes
+abram ou resolvam incidentes simultaneamente para a mesma integração. A
+atualização e seu evento são confirmados em uma única transação.
 
-No new database migration is required because `status`, `resolved_at` and the
-`RESOLVED` event type are part of the initial schema.
+Nenhuma nova migration é necessária, pois `status`, `resolved_at` e o tipo de
+evento `RESOLVED` fazem parte do schema inicial.
 
-## Demonstration
+## Demonstração
 
-With an Inventory incident already open, restore the simulator:
+Com um incidente de Inventory aberto, restaure o simulador:
 
 ```powershell
 Invoke-RestMethod -Method Post http://127.0.0.1:8001/simulation/inventory/recovery
 ```
 
-Run one monitor cycle:
+Execute um ciclo do monitor:
 
 ```powershell
 python -m monitor.integration_monitor --once
 ```
 
-The incident remains `OPEN`, and the structured log reports recovery progress
-as `consecutive_successes=1` and `recovery_threshold=2`.
+O incidente permanece `OPEN`, e o log estruturado informa o progresso como
+`consecutive_successes=1` e `recovery_threshold=2`.
 
-Run the second cycle:
+Execute o segundo ciclo:
 
 ```powershell
 python -m monitor.integration_monitor --once
 ```
 
-The incident becomes `RESOLVED`, `resolved_at` is populated and one `RESOLVED`
-event is appended. Further successful cycles do not create duplicate events.
+O incidente passa para `RESOLVED`, `resolved_at` é preenchido e um evento
+`RESOLVED` é adicionado. Novos ciclos bem-sucedidos não duplicam eventos.
 
-## Validate in PostgreSQL
+## Validar no PostgreSQL
 
 ```sql
 select

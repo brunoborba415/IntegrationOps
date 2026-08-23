@@ -1,4 +1,4 @@
-# Python bytecode and caches
+# Bytecode e caches do Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -8,29 +8,28 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Virtual environments
+# Ambientes virtuais
 .venv/
 venv/
 env/
 
-# Environment variables and secrets
+# Variáveis de ambiente e segredos
 .env
 .env.*
 !.env.example
 
-# Editors and operating systems
+# Editores e sistemas operacionais
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# Build artifacts
+# Artefatos de build
 build/
 dist/
 *.egg-info/
 
-# Logs and local runtime data
+# Logs e dados locais de execução
 *.log
 logs/
 .streamlit/secrets.toml
-

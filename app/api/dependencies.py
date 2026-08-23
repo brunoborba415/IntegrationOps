@@ -1,4 +1,4 @@
-'''FastAPI dependencies shared by API routes.'''
+'''Dependências FastAPI compartilhadas pelas rotas.'''
 
 import logging
 from collections.abc import Iterator
@@ -15,18 +15,17 @@ LOGGER = logging.getLogger('integrationops.api')
 
 
 def get_database_session() -> Iterator[Session]:
-    '''Provide one session and translate database failures to HTTP 503.'''
+    '''Fornece uma sessão e converte falhas do banco em HTTP 503.'''
     with SessionLocal() as session:
         try:
             yield session
         except SQLAlchemyError as exc:
             session.rollback()
-            LOGGER.exception('Database operation failed while serving API')
+            LOGGER.exception('Falha no banco de dados durante requisição da API')
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail='Database temporarily unavailable.',
+                detail='Banco de dados temporariamente indisponível.',
             ) from exc
 
 
 SessionDependency = Annotated[Session, Depends(get_database_session)]
-

@@ -1,2 +1,1 @@
-'''Application use-case and domain service package.'''
-
+'''Pacote de casos de uso e serviços de domínio da aplicação.'''

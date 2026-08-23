@@ -1,4 +1,4 @@
-'''FastAPI entry point for Order, Inventory and Billing simulators.'''
+'''Ponto de entrada FastAPI dos simuladores Order, Inventory e Billing.'''
 
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
@@ -14,18 +14,18 @@ from simulator.state import simulation_registry
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    '''Start every simulator in a known healthy state.'''
+    '''Inicia todos os simuladores em um estado saudável conhecido.'''
     simulation_registry.reset()
     yield
 
 
 def create_simulator_app() -> FastAPI:
-    '''Build the isolated API simulator application.'''
+    '''Constrói a aplicação isolada de simulação de APIs.'''
     application = FastAPI(
-        title='IntegrationOps API Simulator',
+        title='Simulador de APIs do IntegrationOps',
         description=(
-            'Fictitious Order, Inventory and Billing APIs with controlled '
-            'failure modes.'
+            'APIs fictícias de pedidos, estoque e faturamento com modos '
+            'controlados de falha.'
         ),
         version='0.1.0',
         lifespan=lifespan,
@@ -33,8 +33,8 @@ def create_simulator_app() -> FastAPI:
 
     @application.get(
         '/health',
-        tags=['Simulator'],
-        summary='Check the simulator process',
+        tags=['Simulador'],
+        summary='Verificar o processo do simulador',
     )
     async def simulator_health() -> dict[str, str]:
         return {'status': 'healthy', 'service': 'api-simulator'}
@@ -47,4 +47,3 @@ def create_simulator_app() -> FastAPI:
 
 
 app = create_simulator_app()
-

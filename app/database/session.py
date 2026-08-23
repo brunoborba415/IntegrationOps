@@ -1,4 +1,4 @@
-'''SQLAlchemy engine and session lifecycle helpers.'''
+'''Engine SQLAlchemy e utilitários do ciclo de vida da sessão.'''
 
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -23,14 +23,14 @@ SessionLocal = sessionmaker(
 
 
 def get_session() -> Iterator[Session]:
-    '''Yield a database session for dependency-injection consumers.'''
+    '''Fornece uma sessão de banco aos consumidores por injeção.'''
     with SessionLocal() as session:
         yield session
 
 
 @contextmanager
 def session_scope() -> Iterator[Session]:
-    '''Commit a unit of work or roll it back when an operation fails.'''
+    '''Confirma uma unidade de trabalho ou a reverte em caso de falha.'''
     session = SessionLocal()
     try:
         yield session

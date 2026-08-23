@@ -1,2 +1,1 @@
-'''Pydantic request and response schema package.'''
-
+'''Pacote de schemas Pydantic de requisição e resposta.'''

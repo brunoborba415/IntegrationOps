@@ -1,4 +1,4 @@
-'''Operational endpoints used to control demonstration scenarios.'''
+'''Endpoints operacionais para controlar os cenários de demonstração.'''
 
 from fastapi import APIRouter
 
@@ -11,11 +11,11 @@ from simulator.state import (
 )
 
 
-router = APIRouter(prefix='/simulation', tags=['Simulation Control'])
+router = APIRouter(prefix='/simulation', tags=['Controle da simulação'])
 
 
 def to_response(state: SimulationState) -> SimulationStateResponse:
-    '''Convert immutable internal state into its public contract.'''
+    '''Converte o estado interno imutável para o contrato público.'''
     return SimulationStateResponse.model_validate(
         state,
         from_attributes=True,
@@ -25,33 +25,33 @@ def to_response(state: SimulationState) -> SimulationStateResponse:
 @router.get(
     '/status',
     response_model=list[SimulationStateResponse],
-    summary='List active simulation modes',
+    summary='Listar modos de simulação ativos',
 )
 async def get_simulation_status() -> list[SimulationStateResponse]:
-    '''Return the current behavior of every simulated integration.'''
+    '''Retorna o comportamento atual de cada integração simulada.'''
     return [to_response(state) for state in simulation_registry.all()]
 
 
 @router.post(
     '/reset',
     response_model=list[SimulationStateResponse],
-    summary='Restore all integrations',
+    summary='Restaurar todas as integrações',
 )
 async def reset_all_simulations() -> list[SimulationStateResponse]:
-    '''Restore every API to normal behavior.'''
+    '''Restaura todas as APIs para o comportamento normal.'''
     return [to_response(state) for state in simulation_registry.reset()]
 
 
 @router.post(
     '/{integration}/mode',
     response_model=SimulationStateResponse,
-    summary='Configure an integration behavior',
+    summary='Configurar o comportamento de uma integração',
 )
 async def set_simulation_mode(
     integration: IntegrationName,
     update: SimulationUpdate,
 ) -> SimulationStateResponse:
-    '''Activate any supported behavior and optional artificial delay.'''
+    '''Ativa um comportamento suportado e um atraso artificial opcional.'''
     state = simulation_registry.set(
         integration=integration,
         mode=update.mode,
@@ -63,12 +63,12 @@ async def set_simulation_mode(
 @router.post(
     '/{integration}/failure',
     response_model=SimulationStateResponse,
-    summary='Simulate service unavailability',
+    summary='Simular indisponibilidade do serviço',
 )
 async def simulate_failure(
     integration: IntegrationName,
 ) -> SimulationStateResponse:
-    '''Convenience endpoint for the main incident demonstration flow.'''
+    '''Endpoint simplificado para o fluxo principal de demonstração.'''
     state = simulation_registry.set(
         integration=integration,
         mode=SimulationMode.UNAVAILABLE,
@@ -79,15 +79,14 @@ async def simulate_failure(
 @router.post(
     '/{integration}/recovery',
     response_model=SimulationStateResponse,
-    summary='Restore one integration',
+    summary='Restaurar uma integração',
 )
 async def simulate_recovery(
     integration: IntegrationName,
 ) -> SimulationStateResponse:
-    '''Return one integration to normal responses.'''
+    '''Restaura as respostas normais de uma integração.'''
     state = simulation_registry.set(
         integration=integration,
         mode=SimulationMode.NORMAL,
     )
     return to_response(state)
-

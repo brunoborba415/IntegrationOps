@@ -1,4 +1,4 @@
-'''Billing API simulator routes.'''
+'''Rotas do simulador da Billing API.'''
 
 from decimal import Decimal
 from typing import Annotated
@@ -16,7 +16,7 @@ router = APIRouter(prefix='/billing', tags=['Billing API'])
 @router.get(
     '/invoices/{invoice_id}',
     response_model=BillingResponse,
-    summary='Get a fictitious invoice',
+    summary='Consultar uma fatura fictícia',
 )
 async def get_invoice(
     invoice_id: Annotated[
@@ -24,7 +24,7 @@ async def get_invoice(
         Path(min_length=1, max_length=50, pattern=r'^[A-Za-z0-9-]+$'),
     ],
 ) -> BillingResponse | Response:
-    '''Return deterministic billing data or the configured behavior.'''
+    '''Retorna dados determinísticos de faturamento ou o modo configurado.'''
     simulated_response = await apply_simulated_behavior(IntegrationName.BILLING)
     if simulated_response is not None:
         return simulated_response
@@ -36,4 +36,3 @@ async def get_invoice(
         amount=Decimal(cents) / Decimal(100),
         currency='USD',
     )
-

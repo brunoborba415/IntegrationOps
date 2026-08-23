@@ -1,4 +1,4 @@
-'''Persistence operations for health-check executions.'''
+'''Operações de persistência das verificações de saúde.'''
 
 from collections.abc import Sequence
 from datetime import datetime
@@ -12,14 +12,14 @@ from app.models.integration import Integration
 
 
 class HealthCheckRepository:
-    '''Store immutable monitoring results.'''
+    '''Armazena resultados imutáveis de monitoramento.'''
 
     def add(
         self,
         session: Session,
         health_check: HealthCheck,
     ) -> HealthCheck:
-        '''Add one result to the current transaction.'''
+        '''Adiciona um resultado à transação atual.'''
         session.add(health_check)
         session.flush()
         return health_check
@@ -31,7 +31,7 @@ class HealthCheckRepository:
         *,
         limit: int,
     ) -> Sequence[HealthCheck]:
-        '''Return the newest checks in deterministic descending order.'''
+        '''Retorna as verificações recentes em ordem decrescente estável.'''
         statement = (
             select(HealthCheck)
             .where(HealthCheck.integration_id == integration_id)
@@ -54,7 +54,7 @@ class HealthCheckRepository:
         limit: int,
         offset: int,
     ) -> tuple[Sequence[HealthCheck], int]:
-        '''Return filtered health checks in reverse chronological order.'''
+        '''Retorna verificações filtradas em ordem cronológica inversa.'''
         filters = []
         if integration_name:
             filters.append(

@@ -1,4 +1,4 @@
-'''Thread-safe in-memory state for deterministic API simulations.'''
+'''Estado em memória thread-safe para simulações determinísticas.'''
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -7,7 +7,7 @@ from threading import RLock
 
 
 class IntegrationName(StrEnum):
-    '''Identifiers accepted by the simulation control API.'''
+    '''Identificadores aceitos pela API de controle da simulação.'''
 
     ORDER = 'order'
     INVENTORY = 'inventory'
@@ -15,7 +15,7 @@ class IntegrationName(StrEnum):
 
 
 class SimulationMode(StrEnum):
-    '''Behaviors that a simulated integration can produce.'''
+    '''Comportamentos que uma integração simulada pode produzir.'''
 
     NORMAL = 'normal'
     AUTH_ERROR = 'auth_error'
@@ -36,7 +36,7 @@ DEFAULT_DELAY_MS = {
 
 @dataclass(frozen=True, slots=True)
 class SimulationState:
-    '''Current behavior of one simulated integration.'''
+    '''Comportamento atual de uma integração simulada.'''
 
     integration: IntegrationName
     mode: SimulationMode
@@ -45,7 +45,7 @@ class SimulationState:
 
 
 class SimulationRegistry:
-    '''Store independently configurable state for all simulated APIs.'''
+    '''Armazena estados configuráveis independentes para as APIs simuladas.'''
 
     def __init__(self) -> None:
         self._lock = RLock()
@@ -53,7 +53,7 @@ class SimulationRegistry:
         self.reset()
 
     def get(self, integration: IntegrationName) -> SimulationState:
-        '''Return an immutable snapshot for one integration.'''
+        '''Retorna um snapshot imutável de uma integração.'''
         with self._lock:
             return self._states[integration]
 
@@ -63,7 +63,7 @@ class SimulationRegistry:
         mode: SimulationMode,
         delay_ms: int | None = None,
     ) -> SimulationState:
-        '''Replace an integration behavior atomically.'''
+        '''Substitui atomicamente o comportamento de uma integração.'''
         resolved_delay = (
             DEFAULT_DELAY_MS.get(mode, 0)
             if delay_ms is None
@@ -80,7 +80,7 @@ class SimulationRegistry:
         return state
 
     def all(self) -> tuple[SimulationState, ...]:
-        '''Return states in a stable order for operational visibility.'''
+        '''Retorna os estados em ordem estável para visibilidade operacional.'''
         with self._lock:
             return tuple(
                 self._states[integration]
@@ -88,7 +88,7 @@ class SimulationRegistry:
             )
 
     def reset(self) -> tuple[SimulationState, ...]:
-        '''Restore every integration to normal behavior.'''
+        '''Restaura todas as integrações para o comportamento normal.'''
         now = datetime.now(UTC)
         with self._lock:
             self._states = {
@@ -104,4 +104,3 @@ class SimulationRegistry:
 
 
 simulation_registry = SimulationRegistry()
-

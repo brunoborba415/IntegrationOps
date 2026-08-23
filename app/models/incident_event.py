@@ -1,4 +1,4 @@
-'''Incident audit-timeline model.'''
+'''Model da linha do tempo de auditoria do incidente.'''
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 
 class IncidentEvent(Base):
-    '''Immutable timeline entry associated with an incident.'''
+    '''Registro imutável da linha do tempo associado a um incidente.'''
 
     __tablename__ = 'incident_events'
     __table_args__ = (
@@ -61,4 +61,3 @@ class IncidentEvent(Base):
     )
 
     incident: Mapped[Incident] = relationship(back_populates='events')
-

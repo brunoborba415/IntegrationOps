@@ -1,4 +1,4 @@
-'''Periodic integration checker and health-check persistence process.'''
+'''Processo periódico de verificação e persistência das integrações.'''
 
 import argparse
 import logging
@@ -31,7 +31,7 @@ LOGGER = logging.getLogger('integrationops.monitor')
 
 
 class IntegrationMonitor:
-    '''Coordinate configuration, HTTP checks and database persistence.'''
+    '''Coordena configuração, verificações HTTP e persistência.'''
 
     def __init__(
         self,
@@ -63,22 +63,22 @@ class IntegrationMonitor:
         )
 
     def run_once(self) -> list[HealthCheckResult]:
-        '''Synchronize defaults, check all active integrations and persist.'''
+        '''Sincroniza padrões, verifica integrações ativas e persiste.'''
         try:
             self._synchronize_default_integrations()
             integrations = self._load_active_integrations()
         except SQLAlchemyError:
             LOGGER.exception(
-                'Database operation failed before health checks could run',
+                'Falha no banco antes da execução das verificações',
             )
             return []
 
         if not integrations:
-            LOGGER.warning('No active integrations configured')
+            LOGGER.warning('Nenhuma integração ativa configurada')
             return []
 
         LOGGER.info(
-            'Monitoring cycle started',
+            'Ciclo de monitoramento iniciado',
             extra={'integration_count': len(integrations)},
         )
         results: list[HealthCheckResult] = []
@@ -95,7 +95,7 @@ class IntegrationMonitor:
                 results.append(result)
 
         LOGGER.info(
-            'Monitoring cycle completed',
+            'Ciclo de monitoramento concluído',
             extra={'integration_count': len(results)},
         )
         return results
@@ -106,7 +106,7 @@ class IntegrationMonitor:
         integration: MonitoredIntegration,
     ) -> HealthCheckResult:
         LOGGER.info(
-            'Checking integration',
+            'Verificando integração',
             extra={
                 'integration': integration.name,
                 'endpoint': integration.endpoint,
@@ -119,7 +119,7 @@ class IntegrationMonitor:
             record_id = self._persist_result(result)
         except SQLAlchemyError:
             LOGGER.exception(
-                'Failed to persist health check',
+                'Falha ao persistir verificação de saúde',
                 extra={
                     'integration': result.integration_name,
                     'endpoint': result.endpoint,
@@ -134,7 +134,7 @@ class IntegrationMonitor:
             else LOGGER.error
         )
         log_method(
-            'Health check completed',
+            'Verificação de saúde concluída',
             extra={
                 'integration': result.integration_name,
                 'endpoint': result.endpoint,
@@ -151,7 +151,7 @@ class IntegrationMonitor:
                 decision = self._evaluate_incident(result.integration_id)
             except (SQLAlchemyError, LookupError):
                 LOGGER.exception(
-                    'Incident rule evaluation failed',
+                    'Falha na avaliação das regras de incidente',
                     extra={
                         'integration': result.integration_name,
                         'endpoint': result.endpoint,
@@ -241,23 +241,23 @@ class IntegrationMonitor:
         }
 
         if decision.opened:
-            LOGGER.warning('Incident opened automatically', extra=details)
+            LOGGER.warning('Incidente aberto automaticamente', extra=details)
         elif decision.resolved:
-            LOGGER.info('Incident resolved automatically', extra=details)
+            LOGGER.info('Incidente resolvido automaticamente', extra=details)
         elif decision.duplicate_prevented:
-            LOGGER.info('Open incident already exists', extra=details)
+            LOGGER.info('Já existe um incidente aberto', extra=details)
         elif (
             decision.incident_code is not None
             and decision.consecutive_successes
         ):
-            LOGGER.info('Consecutive successful recovery check', extra=details)
+            LOGGER.info('Verificação consecutiva de recuperação', extra=details)
         elif decision.consecutive_failures:
-            LOGGER.warning('Consecutive integration failure', extra=details)
+            LOGGER.warning('Falha consecutiva da integração', extra=details)
 
     def run_forever(self) -> None:
-        '''Run monitoring cycles until interrupted or explicitly stopped.'''
+        '''Executa ciclos até receber interrupção ou solicitação de parada.'''
         LOGGER.info(
-            'Integration monitor started',
+            'Monitor de integrações iniciado',
             extra={'interval_seconds': self._interval_seconds},
         )
         try:
@@ -265,44 +265,44 @@ class IntegrationMonitor:
                 self.run_once()
                 self._stop_event.wait(self._interval_seconds)
         except KeyboardInterrupt:
-            LOGGER.info('Integration monitor interrupted')
+            LOGGER.info('Monitor de integrações interrompido')
         finally:
-            LOGGER.info('Integration monitor stopped')
+            LOGGER.info('Monitor de integrações encerrado')
 
     def stop(self) -> None:
-        '''Request a graceful stop before the next cycle.'''
+        '''Solicita uma parada controlada antes do próximo ciclo.'''
         self._stop_event.set()
 
 
 def positive_integer(value: str) -> int:
-    '''Parse a strictly positive CLI integer.'''
+    '''Converte um inteiro estritamente positivo recebido pela CLI.'''
     parsed_value = int(value)
     if parsed_value <= 0:
-        raise argparse.ArgumentTypeError('value must be greater than zero')
+        raise argparse.ArgumentTypeError('o valor deve ser maior que zero')
     return parsed_value
 
 
 def build_parser() -> argparse.ArgumentParser:
-    '''Create the command-line interface for monitor operations.'''
+    '''Cria a interface de linha de comando do monitor.'''
     parser = argparse.ArgumentParser(
-        description='Check and persist IntegrationOps API health.',
+        description='Verifica e persiste a saúde das APIs do IntegrationOps.',
     )
     parser.add_argument(
         '--once',
         action='store_true',
-        help='Run one monitoring cycle and exit.',
+        help='Executa um ciclo de monitoramento e encerra.',
     )
     parser.add_argument(
         '--interval-seconds',
         type=positive_integer,
         default=None,
-        help='Override the interval configured in the environment.',
+        help='Sobrescreve o intervalo configurado no ambiente.',
     )
     return parser
 
 
 def main() -> int:
-    '''Run the monitor CLI and return a process exit code.'''
+    '''Executa a CLI do monitor e retorna um código de saída.'''
     args = build_parser().parse_args()
     configure_logging()
     monitor = IntegrationMonitor(interval_seconds=args.interval_seconds)

@@ -1,4 +1,4 @@
-'''Inventory API simulator routes.'''
+'''Rotas do simulador da Inventory API.'''
 
 from typing import Annotated
 
@@ -15,7 +15,7 @@ router = APIRouter(prefix='/inventory', tags=['Inventory API'])
 @router.get(
     '/{sku}',
     response_model=InventoryResponse,
-    summary='Get fictitious inventory availability',
+    summary='Consultar disponibilidade fictícia de estoque',
 )
 async def get_inventory(
     sku: Annotated[
@@ -23,7 +23,7 @@ async def get_inventory(
         Path(min_length=1, max_length=50, pattern=r'^[A-Za-z0-9-]+$'),
     ],
 ) -> InventoryResponse | Response:
-    '''Return deterministic stock data or the configured behavior.'''
+    '''Retorna dados determinísticos de estoque ou o comportamento configurado.'''
     simulated_response = await apply_simulated_behavior(
         IntegrationName.INVENTORY,
     )
@@ -37,4 +37,3 @@ async def get_inventory(
         reserved_quantity=fingerprint % 20,
         warehouse='DEMO-WH-01',
     )
-
