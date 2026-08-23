@@ -1,0 +1,406 @@
+{
+  "info": {
+    "_postman_id": "9bb22771-b5aa-4c91-9185-11f601b90e78",
+    "name": "IntegrationOps — API Monitoring & Incident Management",
+    "description": "Collection para consultar a API principal, controlar as APIs simuladas e demonstrar o ciclo automático de incidentes do IntegrationOps.",
+    "schema": "https://schema.postman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "simulator_url",
+      "value": "http://localhost:8001",
+      "type": "string"
+    },
+    {
+      "key": "integration_name",
+      "value": "Inventory",
+      "type": "string"
+    },
+    {
+      "key": "incident_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Saúde dos serviços",
+      "description": "Confirma que backend, PostgreSQL e simulador estão disponíveis.",
+      "item": [
+        {
+          "name": "Health — API principal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('API e banco saudáveis', () => { const body = pm.response.json(); pm.expect(body.status).to.eql('healthy'); pm.expect(body.database).to.eql('connected'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/health",
+            "description": "Verifica a disponibilidade do FastAPI e a conexão com PostgreSQL."
+          }
+        },
+        {
+          "name": "Health — APIs simuladas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Simulador saudável', () => pm.expect(pm.response.json().status).to.eql('healthy'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{simulator_url}}/health",
+            "description": "Verifica o processo que hospeda Order, Inventory e Billing API."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 — Consultas operacionais",
+      "description": "Consulta integrações, histórico de monitoramento e indicadores consolidados.",
+      "item": [
+        {
+          "name": "Listar integrações ativas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Resposta paginada', () => { const body = pm.response.json(); pm.expect(body.items).to.be.an('array'); pm.expect(body).to.have.property('total'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/integrations?active=true&limit=100",
+            "description": "Lista as integrações ativas sincronizadas pelo monitor."
+          }
+        },
+        {
+          "name": "Histórico — Inventory API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Histórico paginado', () => pm.expect(pm.response.json().items).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health-checks?integration={{integration_name}}&limit=20",
+            "description": "Retorna as verificações recentes filtradas pelo nome da integração."
+          }
+        },
+        {
+          "name": "Métricas operacionais",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Disponibilidade e MTTR presentes', () => { const body = pm.response.json(); pm.expect(body.system).to.have.property('availability_percentage'); pm.expect(body.system).to.have.property('mttr_minutes'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/metrics",
+            "description": "Consulta disponibilidade, MTTR, incidentes e latência."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 — Incidentes",
+      "description": "Consulta incidentes por status, severidade e identificador. A primeira requisição salva automaticamente o primeiro incident_id encontrado.",
+      "item": [
+        {
+          "name": "Listar incidentes abertos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lista de incidentes presente', () => pm.expect(body.items).to.be.an('array'));",
+                  "if (body.items.length > 0) { const id = String(body.items[0].id); pm.collectionVariables.set('incident_id', id); pm.environment.set('incident_id', id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/incidents?status=OPEN&integration={{integration_name}}&limit=50",
+            "description": "Lista incidentes abertos e salva o primeiro ID para a consulta detalhada."
+          }
+        },
+        {
+          "name": "Listar incidentes de severidade alta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista de incidentes presente', () => pm.expect(pm.response.json().items).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/incidents?severity=HIGH&limit=50",
+            "description": "Filtra os incidentes classificados com severidade HIGH."
+          }
+        },
+        {
+          "name": "Listar incidentes resolvidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista de incidentes presente', () => pm.expect(pm.response.json().items).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/incidents?status=RESOLVED&integration={{integration_name}}&limit=50",
+            "description": "Confirma o encerramento automático depois de duas verificações bem-sucedidas."
+          }
+        },
+        {
+          "name": "Consultar incidente detalhado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Linha do tempo presente', () => pm.expect(pm.response.json().events).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/incidents/{{incident_id}}",
+            "description": "Consulta o incidente salvo pela listagem. Execute após existir pelo menos um incidente."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 — Simulação de falhas",
+      "description": "Controla o comportamento da Inventory API. Para abrir um incidente, execute a falha e aguarde três ciclos do monitor antes da recuperação.",
+      "item": [
+        {
+          "name": "Consultar estado das simulações",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Três integrações simuladas', () => pm.expect(pm.response.json()).to.have.lengthOf(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{simulator_url}}/simulation/status",
+            "description": "Lista o modo ativo de Order, Inventory e Billing."
+          }
+        },
+        {
+          "name": "Inventory API — funcionamento normal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contrato de estoque válido', () => { const body = pm.response.json(); pm.expect(body).to.have.property('sku'); pm.expect(body).to.have.property('available_quantity'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{simulator_url}}/inventory/SKU-100234",
+            "description": "Confirma a resposta saudável antes da demonstração."
+          }
+        },
+        {
+          "name": "Ativar falha — Inventory API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Modo unavailable ativo', () => pm.expect(pm.response.json().mode).to.eql('unavailable'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{simulator_url}}/simulation/inventory/failure",
+            "description": "Configura a Inventory API para responder HTTP 503. Aguarde três ciclos do monitor."
+          }
+        },
+        {
+          "name": "Ativar recuperação — Inventory API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Modo normal restaurado', () => pm.expect(pm.response.json().mode).to.eql('normal'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{simulator_url}}/simulation/inventory/recovery",
+            "description": "Restaura HTTP 200. Aguarde dois ciclos do monitor para resolver o incidente."
+          }
+        },
+        {
+          "name": "Configurar alta latência — Inventory API",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('simulation_payload', JSON.stringify({ mode: 'high_latency', delay_ms: 3000 }));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Alta latência configurada', () => { const body = pm.response.json(); pm.expect(body.mode).to.eql('high_latency'); pm.expect(body.delay_ms).to.eql(3000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{simulation_payload}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{simulator_url}}/simulation/inventory/mode",
+            "description": "Configura uma resposta de 3 segundos, classificada como baixa severidade pelo monitor."
+          }
+        },
+        {
+          "name": "Restaurar todas as simulações",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Todas em modo normal', () => pm.response.json().forEach(item => pm.expect(item.mode).to.eql('normal')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{simulator_url}}/simulation/reset",
+            "description": "Limpa os modos de falha e encerra a demonstração em estado saudável."
+          }
+        }
+      ]
+    }
+  ]
+}

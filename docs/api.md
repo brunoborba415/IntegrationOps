@@ -1,7 +1,7 @@
 # API de consulta
 
-A Fase 7 expõe os dados operacionais do IntegrationOps por uma aplicação
-FastAPI somente leitura, apoiada pelo PostgreSQL.
+Os dados operacionais do IntegrationOps são expostos por uma aplicação FastAPI
+somente leitura, apoiada pelo PostgreSQL.
 
 ## Executar
 

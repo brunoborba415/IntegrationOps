@@ -1,8 +1,8 @@
 # Motor de regras de incidente
 
-A Fase 5 abre automaticamente um incidente quando uma integração atinge o
+O motor abre automaticamente um incidente quando uma integração atinge o
 número configurado de verificações consecutivas com falha. O ciclo de
-recuperação da Fase 6 está documentado em [recovery.md](recovery.md).
+recuperação está documentado em [recovery.md](recovery.md).
 
 ## Regra de abertura
 

@@ -1,7 +1,7 @@
 # Recuperação automática de incidentes
 
-A Fase 6 resolve um incidente aberto depois que a integração afetada produz
-duas verificações consecutivas com sucesso.
+O motor resolve um incidente aberto depois que a integração afetada produz duas
+verificações consecutivas com sucesso.
 
 ## Regra de recuperação
 

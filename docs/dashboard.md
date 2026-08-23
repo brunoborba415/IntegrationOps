@@ -1,7 +1,7 @@
 # Dashboard operacional
 
-A Fase 9 apresenta os dados do IntegrationOps em um painel Streamlit simples,
-corporativo e orientado à operação. O dashboard consome somente a API FastAPI;
+O painel Streamlit apresenta os dados do IntegrationOps de forma simples,
+corporativa e orientada à operação. O dashboard consome somente a API FastAPI;
 ele não acessa o PostgreSQL diretamente.
 
 ## Pré-requisitos
@@ -92,4 +92,3 @@ com o banco não são exibidos.
 O tema utiliza azul acinzentado, branco e tons neutros. Cores foram limitadas
 a elementos de hierarquia e gráficos, priorizando leitura e aparência
 corporativa.
-

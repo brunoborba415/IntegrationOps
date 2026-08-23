@@ -1,8 +1,8 @@
 # Simulador de APIs
 
-O simulador da Fase 3 executa três integrações fictícias em um processo FastAPI
-isolado. Seu estado é mantido intencionalmente em memória: reiniciar o processo
-restaura todas as integrações para o comportamento normal.
+O simulador executa três integrações fictícias em um processo FastAPI isolado.
+Seu estado é mantido intencionalmente em memória: reiniciar o processo restaura
+todas as integrações para o comportamento normal.
 
 ## Executar
 

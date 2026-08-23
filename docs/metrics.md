@@ -1,6 +1,6 @@
 # Métricas operacionais
 
-A Fase 8 calcula indicadores sobre todo o histórico persistido e os expõe em:
+O serviço calcula indicadores sobre todo o histórico persistido e os expõe em:
 
 ```text
 GET /metrics
@@ -95,4 +95,3 @@ http://127.0.0.1:8000/docs
 
 Esta primeira versão utiliza o escopo `all_time`. Filtros temporais podem ser
 adicionados posteriormente sem alterar a estrutura principal da resposta.
-

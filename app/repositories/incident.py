@@ -119,8 +119,15 @@ class IncidentRepository:
         if incident.status is not IncidentStatus.OPEN:
             raise ValueError('Somente um incidente aberto pode ser resolvido.')
 
+        resolution_timestamp = resolved_at
+        if (
+            incident.opened_at is not None
+            and resolution_timestamp < incident.opened_at
+        ):
+            resolution_timestamp = incident.opened_at
+
         incident.status = IncidentStatus.RESOLVED
-        incident.resolved_at = resolved_at
+        incident.resolved_at = resolution_timestamp
         incident.events.append(
             IncidentEvent(
                 event_type=IncidentEventType.RESOLVED,

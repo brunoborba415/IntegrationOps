@@ -1,0 +1,146 @@
+name: integrationops
+
+x-app-environment: &app-environment
+  APP_NAME: IntegrationOps
+  APP_ENVIRONMENT: development
+  APP_DEBUG: 'false'
+  DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql+psycopg://integrationops:change_me@postgres:5432/integrationops}
+  DATABASE_ECHO: 'false'
+  SIMULATOR_BASE_URL: http://simulator:8001
+  DASHBOARD_API_URL: http://backend:8000
+  MONITOR_INTERVAL_SECONDS: ${MONITOR_INTERVAL_SECONDS:-60}
+  REQUEST_TIMEOUT_SECONDS: ${REQUEST_TIMEOUT_SECONDS:-5.0}
+  MONITOR_LATENCY_THRESHOLD_MS: ${MONITOR_LATENCY_THRESHOLD_MS:-2000}
+  INCIDENT_FAILURE_THRESHOLD: ${INCIDENT_FAILURE_THRESHOLD:-3}
+  INCIDENT_RECOVERY_THRESHOLD: ${INCIDENT_RECOVERY_THRESHOLD:-2}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-integrationops}
+      POSTGRES_USER: ${POSTGRES_USER:-integrationops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    restart: unless-stopped
+
+  simulator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command:
+      - python
+      - -m
+      - uvicorn
+      - simulator.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - '8001'
+    environment:
+      <<: *app-environment
+    ports:
+      - '${SIMULATOR_PORT:-8001}:8001'
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2)
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    init: true
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      <<: *app-environment
+      RUN_MIGRATIONS: 'true'
+    ports:
+      - '${API_PORT:-8000}:8000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    init: true
+    restart: unless-stopped
+
+  monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command:
+      - python
+      - -m
+      - monitor.integration_monitor
+    environment:
+      <<: *app-environment
+    depends_on:
+      backend:
+        condition: service_healthy
+      simulator:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command:
+      - python
+      - -m
+      - streamlit
+      - run
+      - dashboard/app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+    environment:
+      <<: *app-environment
+    ports:
+      - '${DASHBOARD_PORT:-8501}:8501'
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2)
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    init: true
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
