@@ -20,6 +20,19 @@ class IntegrationRepository:
         )
         return session.scalars(statement).all()
 
+    def get_for_update(
+        self,
+        session: Session,
+        integration_id: int,
+    ) -> Integration | None:
+        '''Lock one integration while evaluating incident rules.'''
+        statement = (
+            select(Integration)
+            .where(Integration.id == integration_id)
+            .with_for_update()
+        )
+        return session.scalar(statement)
+
     def upsert(
         self,
         session: Session,

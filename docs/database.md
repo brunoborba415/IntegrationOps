@@ -64,6 +64,8 @@ erDiagram
 - `payload_summary` uses JSONB and must contain only sanitized troubleshooting
   context, never credentials or full sensitive payloads.
 - A partial unique index allows only one `OPEN` incident per integration.
+- A PostgreSQL sequence generates concurrency-safe human-readable incident
+  codes.
 - Composite indexes cover the planned filters and chronological queries.
 
 ## Applying migrations
@@ -87,4 +89,3 @@ Rollback the initial schema:
 ```powershell
 python -m alembic downgrade base
 ```
-

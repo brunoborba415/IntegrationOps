@@ -1,8 +1,8 @@
 # Integration Monitor
 
-The Phase 4 monitor checks active integrations, classifies failures and stores
-every result in PostgreSQL. Incident creation is intentionally deferred to
-Phase 5.
+The monitor checks active integrations, classifies failures and stores every
+result in PostgreSQL. After persistence, the Incident Rule Engine evaluates the
+new integration history.
 
 ## Prerequisites
 
@@ -68,8 +68,8 @@ Use `Ctrl+C` to stop the process gracefully.
 | Missing or unexpected fields | `UNEXPECTED_PAYLOAD` |
 | Response above latency threshold | `HIGH_LATENCY` |
 
-High latency is stored as `FAILED` so the Phase 5 engine can eventually open a
-LOW-severity incident after repeated occurrences.
+High latency is stored as `FAILED` so repeated occurrences can open a
+LOW-severity incident.
 
 ## Persisted data
 
@@ -108,4 +108,3 @@ join integrations i on i.id = h.integration_id
 order by h.checked_at desc
 limit 20;
 ```
-

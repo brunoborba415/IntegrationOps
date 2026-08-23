@@ -21,6 +21,10 @@ from monitor.integrations import (
     get_default_integration_specs,
     required_fields_by_name,
 )
+from monitor.incident_rule_engine import (
+    IncidentDecision,
+    IncidentRuleEngine,
+)
 
 
 LOGGER = logging.getLogger('integrationops.monitor')
@@ -35,6 +39,7 @@ class IntegrationMonitor:
         session_factory: Callable[[], Session] = SessionLocal,
         client_factory: Callable[[], httpx.Client] | None = None,
         interval_seconds: int | None = None,
+        incident_rule_engine: IncidentRuleEngine | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._client_factory = client_factory or self._create_http_client
@@ -45,6 +50,9 @@ class IntegrationMonitor:
         )
         self._integration_repository = IntegrationRepository()
         self._health_check_repository = HealthCheckRepository()
+        self._incident_rule_engine = (
+            incident_rule_engine or IncidentRuleEngine()
+        )
         self._stop_event = Event()
 
     @staticmethod
@@ -137,6 +145,21 @@ class IntegrationMonitor:
                 'record_id': record_id,
             },
         )
+
+        if record_id is not None:
+            try:
+                decision = self._evaluate_incident(result.integration_id)
+            except (SQLAlchemyError, LookupError):
+                LOGGER.exception(
+                    'Incident rule evaluation failed',
+                    extra={
+                        'integration': result.integration_name,
+                        'endpoint': result.endpoint,
+                        'error_type': 'INCIDENT_ENGINE_ERROR',
+                    },
+                )
+            else:
+                self._log_incident_decision(result, decision)
         return result
 
     def _synchronize_default_integrations(self) -> None:
@@ -179,6 +202,48 @@ class IntegrationMonitor:
             except Exception:
                 session.rollback()
                 raise
+
+    def _evaluate_incident(
+        self,
+        integration_id: int,
+    ) -> IncidentDecision:
+        with self._session_factory() as session:
+            try:
+                decision = self._incident_rule_engine.evaluate(
+                    session,
+                    integration_id,
+                )
+                session.commit()
+                return decision
+            except Exception:
+                session.rollback()
+                raise
+
+    @staticmethod
+    def _log_incident_decision(
+        result: HealthCheckResult,
+        decision: IncidentDecision,
+    ) -> None:
+        details = {
+            'integration': result.integration_name,
+            'endpoint': result.endpoint,
+            'incident_code': decision.incident_code,
+            'severity': (
+                decision.severity.value
+                if decision.severity is not None
+                else None
+            ),
+            'consecutive_failures': decision.consecutive_failures,
+            'failure_threshold': decision.threshold,
+            'duplicate_prevented': decision.duplicate_prevented,
+        }
+
+        if decision.opened:
+            LOGGER.warning('Incident opened automatically', extra=details)
+        elif decision.duplicate_prevented:
+            LOGGER.info('Open incident already exists', extra=details)
+        elif decision.consecutive_failures:
+            LOGGER.warning('Consecutive integration failure', extra=details)
 
     def run_forever(self) -> None:
         '''Run monitoring cycles until interrupted or explicitly stopped.'''

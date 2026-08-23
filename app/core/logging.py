@@ -18,6 +18,11 @@ STRUCTURED_FIELDS = (
     'record_id',
     'integration_count',
     'interval_seconds',
+    'incident_code',
+    'severity',
+    'consecutive_failures',
+    'failure_threshold',
+    'duplicate_prevented',
 )
 
 
@@ -60,4 +65,3 @@ def configure_logging() -> None:
     root_logger.setLevel(settings.log_level)
 
     logging.getLogger('httpx').setLevel(logging.WARNING)
-

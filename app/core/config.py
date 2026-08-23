@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     monitor_interval_seconds: int = Field(default=60, gt=0)
     request_timeout_seconds: float = Field(default=5.0, gt=0)
     monitor_latency_threshold_ms: int = Field(default=2_000, gt=0)
+    incident_failure_threshold: int = Field(default=3, gt=0)
+    incident_recovery_threshold: int = Field(default=2, gt=0)
     log_level: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'] = 'INFO'
 
 
