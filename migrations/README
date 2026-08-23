@@ -1,0 +1,10 @@
+Database schema changes are versioned by Alembic.
+
+Create a revision after changing SQLAlchemy models:
+
+    alembic revision --autogenerate -m 'describe the change'
+
+Apply all pending revisions:
+
+    alembic upgrade head
+

@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     database_url: str = (
         'postgresql+psycopg://integrationops:change_me@localhost:5432/integrationops'
     )
+    database_echo: bool = False
     monitor_interval_seconds: int = 60
     request_timeout_seconds: float = 5.0
 
@@ -35,4 +36,3 @@ def get_settings() -> Settings:
 
 
 settings = get_settings()
-
