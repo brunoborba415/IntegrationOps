@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.integration import Integration
@@ -19,6 +19,33 @@ class IntegrationRepository:
             .order_by(Integration.name)
         )
         return session.scalars(statement).all()
+
+    def list_paginated(
+        self,
+        session: Session,
+        *,
+        active: bool | None,
+        limit: int,
+        offset: int,
+    ) -> tuple[Sequence[Integration], int]:
+        '''Return a filtered page and its total number of integrations.'''
+        filters = []
+        if active is not None:
+            filters.append(Integration.active.is_(active))
+
+        total = session.scalar(
+            select(func.count())
+            .select_from(Integration)
+            .where(*filters),
+        )
+        statement = (
+            select(Integration)
+            .where(*filters)
+            .order_by(Integration.name, Integration.id)
+            .limit(limit)
+            .offset(offset)
+        )
+        return session.scalars(statement).all(), int(total or 0)
 
     def get_for_update(
         self,

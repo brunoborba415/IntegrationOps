@@ -4,9 +4,9 @@ API Monitoring & Incident Management é um projeto de portfólio que simula o
 monitoramento de integrações REST, a abertura automática de incidentes e o
 acompanhamento de indicadores operacionais.
 
-> Status: Fase 6 concluída — schema PostgreSQL, APIs simuladas, monitoramento
-> persistente e ciclo automático de abertura e resolução de incidentes. Os
-> endpoints da API principal ainda não foram implementados.
+> Status: Fase 7 concluída — schema PostgreSQL, APIs simuladas, monitoramento,
+> ciclo automático de incidentes e API de consulta documentada. Métricas e
+> dashboard ainda não foram implementados.
 
 ## Objetivo da Fase 1
 
@@ -106,9 +106,8 @@ disponível, por exemplo `-3.12`.
 No VS Code, use `Ctrl+Shift+P`, selecione **Python: Select Interpreter** e
 escolha `.venv\Scripts\python.exe`.
 
-Acesse `http://127.0.0.1:8000/docs`. A página Swagger vazia confirma que o
-esqueleto FastAPI iniciou corretamente; os endpoints serão adicionados na fase
-correspondente.
+Acesse `http://127.0.0.1:8000/docs`. A página Swagger permite consultar a saúde
+da aplicação, integrações, histórico de verificações e incidentes.
 
 ### APIs simuladas
 
@@ -157,6 +156,15 @@ mesma transação. Uma falha interrompe a sequência de recuperação.
 Configuração e roteiro de validação estão em
 [docs/recovery.md](docs/recovery.md).
 
+### API de consulta
+
+A API principal expõe `/health`, `/integrations`, `/health-checks`, `/incidents`
+e `/incidents/{id}`. As coleções possuem paginação e filtros tipados, incluindo
+status, severidade, integração e período de verificação.
+
+Contratos, exemplos e respostas de erro estão em [docs/api.md](docs/api.md).
+O endpoint `/metrics` será implementado na Fase 8.
+
 ## Configuração
 
 Copie `.env.example` para `.env` e altere somente os valores locais. O arquivo
@@ -203,7 +211,7 @@ Fase 10.
 4. Integration Monitor — concluída.
 5. Incident Rule Engine — concluída.
 6. Recuperação automática — concluída.
-7. API FastAPI.
+7. API FastAPI — concluída.
 8. Métricas.
 9. Dashboard Streamlit.
 10. Testes.
