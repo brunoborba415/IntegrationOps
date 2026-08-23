@@ -3,6 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,8 +26,11 @@ class Settings(BaseSettings):
         'postgresql+psycopg://integrationops:change_me@localhost:5432/integrationops'
     )
     database_echo: bool = False
-    monitor_interval_seconds: int = 60
-    request_timeout_seconds: float = 5.0
+    simulator_base_url: str = 'http://127.0.0.1:8001'
+    monitor_interval_seconds: int = Field(default=60, gt=0)
+    request_timeout_seconds: float = Field(default=5.0, gt=0)
+    monitor_latency_threshold_ms: int = Field(default=2_000, gt=0)
+    log_level: Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'] = 'INFO'
 
 
 @lru_cache
