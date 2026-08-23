@@ -1,2 +1,1 @@
-'''Order, Inventory and Billing API simulators.'''
-
+'''Order, Inventory and Billing API route modules.'''

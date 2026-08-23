@@ -4,9 +4,9 @@ API Monitoring & Incident Management é um projeto de portfólio que simula o
 monitoramento de integrações REST, a abertura automática de incidentes e o
 acompanhamento de indicadores operacionais.
 
-> Status: Fase 1 concluída — arquitetura e estrutura inicial. Banco de dados,
-> simuladores, monitor, regras de incidente e endpoints de negócio ainda não
-> foram implementados.
+> Status: Fase 3 concluída — schema PostgreSQL, modelos SQLAlchemy, migração
+> inicial e APIs simuladas. Monitor, regras de incidente e endpoints da API
+> principal ainda não foram implementados.
 
 ## Objetivo da Fase 1
 
@@ -35,8 +35,9 @@ Responsabilidades principais:
 
 - `app/api`: rotas HTTP e dependências do FastAPI.
 - `app/core`: configuração, logging e recursos transversais.
-- `app/database`: engine, sessões e futura integração com migrações.
+- `app/database`: base declarativa, engine e ciclo de vida das sessões.
 - `app/models`: entidades persistidas pelo SQLAlchemy.
+- `migrations`: histórico versionado do schema gerenciado pelo Alembic.
 - `app/repositories`: consultas e comandos de persistência.
 - `app/schemas`: contratos Pydantic de entrada e saída.
 - `app/services`: casos de uso e regras de aplicação compartilhadas.
@@ -66,6 +67,8 @@ integrationops/
 │   └── integration/
 ├── postman/
 ├── docs/
+├── migrations/versions/
+├── alembic.ini
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
@@ -75,7 +78,7 @@ integrationops/
 
 ## Tecnologias planejadas
 
-Python 3.12+, FastAPI, PostgreSQL, SQLAlchemy 2, Pydantic 2, HTTPX,
+Python 3.12+, FastAPI, PostgreSQL, SQLAlchemy 2, Alembic, Pydantic 2, HTTPX,
 Streamlit, Pytest, Docker e Docker Compose.
 
 ## Executar no VS Code
@@ -107,11 +110,42 @@ Acesse `http://127.0.0.1:8000/docs`. A página Swagger vazia confirma que o
 esqueleto FastAPI iniciou corretamente; os endpoints serão adicionados na fase
 correspondente.
 
+### APIs simuladas
+
+Em outro terminal, execute:
+
+```powershell
+python -m uvicorn simulator.main:app --reload --port 8001
+```
+
+A documentação dos simuladores estará em
+`http://127.0.0.1:8001/docs`. Consulte os modos de falha e o roteiro completo
+em [docs/simulator.md](docs/simulator.md).
+
 ## Configuração
 
 Copie `.env.example` para `.env` e altere somente os valores locais. O arquivo
 `.env` é ignorado pelo Git. As credenciais presentes no exemplo são fictícias e
 destinadas apenas ao ambiente de desenvolvimento.
+
+## Banco de dados
+
+O schema inicial contém `integrations`, `health_checks`, `incidents` e
+`incident_events`. Os relacionamentos, índices, constraints e decisões de
+integridade estão detalhados em [docs/database.md](docs/database.md).
+
+Com um PostgreSQL vazio disponível e `DATABASE_URL` configurada:
+
+```powershell
+python -m alembic upgrade head
+python -m alembic current
+```
+
+Para apenas inspecionar o SQL PostgreSQL gerado, sem conexão:
+
+```powershell
+python -m alembic upgrade head --sql
+```
 
 ## Validação rápida
 
@@ -129,8 +163,8 @@ Fase 10.
 ## Roadmap
 
 1. Arquitetura e estrutura inicial — concluída.
-2. PostgreSQL e modelos.
-3. APIs simuladas.
+2. PostgreSQL e modelos — concluída.
+3. APIs simuladas — concluída.
 4. Integration Monitor.
 5. Incident Rule Engine.
 6. Recuperação automática.
@@ -142,4 +176,3 @@ Fase 10.
 12. Postman Collection.
 13. Documentação final.
 14. Demonstração para GitHub e LinkedIn.
-
